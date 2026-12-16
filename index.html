@@ -1,0 +1,3475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IJAZAH & SKPI PRO</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;margin:0}
+:root{--blue:#2563eb;--blue-dark:#1e40af;--gray:#64748b;--bg:#f8fafc}
+.sidebar{transition:width .2s}
+.sidebar.collapsed{width:70px}
+.sidebar.collapsed .menu-label{display:none}
+.sidebar.collapsed .menu-item{justify-content:center}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:8px;color:#475569;font-size:14px;cursor:pointer;transition:.15s}
+.nav-item:hover{background:#f1f5f9;color:#1e293b}
+.nav-item.active{background:#eff6ff;color:#2563eb;font-weight:600}
+.nav-item i{width:20px;text-align:center;font-size:15px}
+.nav-section{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;padding:16px 16px 6px}
+.sidebar.collapsed .nav-section{display:none}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px}
+.stat-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:.15s;font-family:inherit}
+.btn-primary{background:#2563eb;color:#fff}.btn-primary:hover{background:#1e40af}
+.btn-secondary{background:#fff;color:#475569;border-color:#cbd5e1}.btn-secondary:hover{background:#f8fafc}
+.btn-danger{background:#dc2626;color:#fff}.btn-danger:hover{background:#b91c1c}
+.btn-success{background:#16a34a;color:#fff}.btn-success:hover{background:#15803d}
+.btn-sm{padding:6px 10px;font-size:12px}
+.input,select,textarea{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit;background:#fff}
+.input:focus,select:focus,textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 12px;background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e2e8f0}
+td{padding:10px 12px;border-bottom:1px solid #f1f5f9;color:#334155}
+tr:hover td{background:#fafbfc}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-yellow{background:#fef9c3;color:#854d0e}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-gray{background:#f1f5f9;color:#475569}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal{background:#fff;border-radius:14px;max-width:600px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-lg{max-width:900px}
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 20px;border-radius:10px;color:#fff;font-size:13px;font-weight:500;z-index:2000;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:slideIn .25s}
+@keyframes slideIn{from{transform:translateX(400px);opacity:0}to{transform:none;opacity:1}}
+#print-area{display:none}
+@media print{
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block!important}
+  .print-page{page-break-after:always;break-after:page;position:relative;overflow:hidden;background:#fff}
+  .print-page:last-child{page-break-after:auto}
+}
+.template-canvas{position:relative;background:#fff;border:1px solid #e2e8f0;box-shadow:0 4px 20px rgba(0,0,0,.08);overflow:hidden}
+.tpl-el{position:absolute;cursor:move;border:1px dashed transparent;user-select:none}
+.tpl-el:hover{border-color:#93c5fd}
+.tpl-el.selected{border:2px solid #2563eb}
+.upload-box{border:2px dashed #cbd5e1;border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:.15s}
+.upload-box:hover{border-color:#2563eb;background:#f8fafc}
+.progress{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden}
+.progress-bar{height:100%;background:#2563eb;transition:width .2s}
+.hidden{display:none!important}
+.card{min-width:0}
+.sidebar{position:sticky;top:0;height:100vh;overflow:hidden}
+.sidebar.collapsed .sidebar-head{padding:10px 8px;justify-content:center}
+.sidebar.collapsed .sidebar-foot{padding:8px}
+.stat-card{min-width:0}
+.stat-card>div:first-child{min-width:0}
+.stat-card .stat-icon{flex-shrink:0;margin-left:10px}
+.tpl-zoom-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.tpl-zoom-label{font-size:12px;font-weight:600;color:#475569;margin-right:2px}
+.tpl-zoom-btn{padding:6px 12px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;font-size:12px;font-weight:600;color:#475569;cursor:pointer;font-family:inherit}
+.tpl-zoom-btn:hover{background:#f8fafc}
+.tpl-zoom-btn.active{background:#2563eb;border-color:#2563eb;color:#fff}
+.tpl-canvas-wrap{flex-shrink:0}
+.nav-group{margin:2px 8px;border-radius:10px}
+.nav-group-head{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#334155;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;user-select:none}
+.nav-group-head:hover{background:#f1f5f9}
+.nav-group-head.has-active{background:#eff6ff;color:#2563eb}
+.nav-group-head i.group-icon{width:20px;text-align:center;font-size:15px;flex-shrink:0}
+.nav-group-head .menu-label{flex:1;min-width:0}
+.nav-chevron{font-size:11px;color:#94a3b8;transition:transform .2s;flex-shrink:0}
+.nav-group-head .nav-chevron{flex:0 0 auto}
+.nav-group-head.open .nav-chevron{transform:rotate(180deg)}
+.nav-submenu{display:none;padding:4px 0 6px}
+.nav-submenu.open{display:block}
+.nav-submenu .nav-item{padding:9px 12px 9px 44px;font-size:13px;margin:1px 0}
+.nav-submenu .nav-item i{font-size:13px}
+.sidebar.collapsed .nav-submenu{display:none!important}
+.sidebar.collapsed .nav-group{margin:2px 4px}
+.sidebar.collapsed .nav-group-head{justify-content:center;padding:10px 0}
+.sidebar.collapsed .nav-chevron{display:none}
+@media(max-width:768px){
+  .sidebar{width:70px!important}
+  .sidebar .menu-label,.sidebar .nav-section{display:none}
+  .sidebar .nav-item{justify-content:center}
+  .sidebar .nav-group{margin:2px 4px}
+  .sidebar .nav-group-head{justify-content:center;padding:10px 0}
+  .sidebar .nav-chevron{display:none}
+  .sidebar .nav-submenu.open{display:block}
+  .sidebar .nav-submenu .nav-item{justify-content:center;padding:9px 0}
+  .sidebar .sidebar-head{padding:10px 8px;justify-content:center}
+  .sidebar .sidebar-foot{padding:8px}
+  .stat-card{padding:14px}
+}
+</style>
+</head>
+<body class="bg-gray-50">
+<div id="app"></div>
+<div id="print-area"></div>
+
+<script>
+/* ============================================================
+   IJAZAH & SKPI PRO — Single File Application
+   ============================================================ */
+
+/* ================= DB LAYER ================= */
+const DB_NAME = 'ijazah_skpi_pro_v1';
+const STORES = ['settings','users','students','skpi_competencies','skpi_activities','templates','archives','audit_logs','counters'];
+
+const db = {
+  _db: null,
+  async open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        STORES.forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, {keyPath: 'id'}); });
+        if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', {keyPath: 'id'});
+      };
+      req.onsuccess = (e) => { this._db = e.target.result; resolve(this._db); };
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async getAll(store) {
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async get(store, id) {
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).get(id);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async put(store, obj) {
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(store, 'readwrite');
+      const req = tx.objectStore(store).put(obj);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async del(store, id) {
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(store, 'readwrite');
+      const req = tx.objectStore(store).delete(id);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async clear(store) {
+    return new Promise((resolve, reject) => {
+      const tx = this._db.transaction(store, 'readwrite');
+      const req = tx.objectStore(store).clear();
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  uid(prefix='id') {
+    return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+};
+
+/* ================= UTILS ================= */
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = (d) => {
+  if (!d) return '';
+  const dt = new Date(d);
+  if (isNaN(dt)) return d;
+  return dt.toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric'});
+};
+const fmtDateShort = (d) => {
+  if (!d) return '';
+  const dt = new Date(d);
+  if (isNaN(dt)) return d;
+  return dt.toLocaleDateString('id-ID');
+};
+const today = () => new Date().toISOString().slice(0,10);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+function toast(msg, type='info') {
+  const colors = {info:'#2563eb', success:'#16a34a', error:'#dc2626', warning:'#d97706'};
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.style.background = colors[type] || colors.info;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+function confirmDialog(message, onConfirm) {
+  const html = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal" style="max-width:420px">
+      <div class="p-5">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-600 flex-shrink-0"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="flex-1">
+            <h3 class="font-bold text-gray-900 mb-1">Konfirmasi</h3>
+            <p class="text-sm text-gray-600">${esc(message)}</p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 mt-5">
+          <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+          <button class="btn btn-danger" id="confirm-yes">Ya, Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  openModal(html);
+  document.getElementById('confirm-yes').onclick = () => { closeModal(); onConfirm(); };
+}
+
+let modalStack = [];
+function openModal(html, opts={}) {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  const el = d.firstElementChild;
+  el.id = 'active-modal';
+  document.body.appendChild(el);
+  modalStack.push(el);
+}
+function closeModal() {
+  const el = modalStack.pop();
+  if (el) el.remove();
+  if (modalStack.length === 0) {
+    document.querySelectorAll('.modal-backdrop').forEach(x => x.remove());
+  }
+}
+
+async function hashPassword(password, salt='ijazah-skpi-pro-salt') {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt:enc.encode(salt), iterations:100000, hash:'SHA-256'}, keyMaterial, 256);
+  return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+/* ================= STATE ================= */
+const app = {
+  user: null,
+  settings: {},
+  page: 'landing',
+  students: [],
+  templates: [],
+  archives: [],
+  selectedStudents: new Set(),
+  currentTemplate: null,
+  editorState: {selectedEl: null, zoom: 0.5},
+  importState: {rows:[], headers:[], mapping:{}, sheetNames:[], wb:null},
+  sidebarCollapsed: false,
+  openMenus: {}
+};
+
+/* ================= AUDIT ================= */
+async function logAudit(action, detail='') {
+  const entry = {
+    id: db.uid('log'),
+    timestamp: new Date().toISOString(),
+    user: app.user?.username || 'system',
+    role: app.user?.role || '-',
+    action,
+    detail
+  };
+  await db.put('audit_logs', entry);
+}
+
+/* ================= AUTH ================= */
+const ROLES = {
+  'super_admin': {name:'Super Admin', pages:['dashboard','students','prodi','graduation','leaders','import_excel','import_pdf','import_word','import_history','ijazah_numbers','generate_ijazah','template_ijazah','archive_ijazah','skpi_competencies','skpi_activities','generate_skpi','template_skpi','archive_skpi','print_ijazah','print_skpi','download_pdf','download_zip','verify','reports','backup','audit','regulations','settings_institution','settings_logo','settings_document','settings_users','settings_system']},
+  'admin_akademik': {name:'Admin Akademik', pages:['dashboard','students','prodi','graduation','import_excel','import_pdf','import_word','import_history','ijazah_numbers','reports','regulations','settings_institution']},
+  'operator_ijazah': {name:'Operator Ijazah', pages:['dashboard','generate_ijazah','template_ijazah','archive_ijazah','print_ijazah','download_pdf','download_zip','verify','regulations']},
+  'operator_skpi': {name:'Operator SKPI', pages:['dashboard','skpi_competencies','skpi_activities','generate_skpi','template_skpi','archive_skpi','print_skpi','download_pdf','download_zip','verify','regulations']},
+  'pimpinan': {name:'Pimpinan', pages:['dashboard','reports','verify','archive_ijazah','archive_skpi','regulations','settings_institution']},
+  'viewer': {name:'Viewer / Auditor', pages:['dashboard','archive_ijazah','archive_skpi','reports','verify','regulations']}
+};
+
+async function initAuth() {
+  const users = await db.getAll('users');
+  if (users.length === 0) {
+    const defaults = [
+      {username:'admin', password:'admin123', role:'super_admin', fullName:'Super Administrator'},
+      {username:'akademik', password:'akademik123', role:'admin_akademik', fullName:'Admin Akademik'},
+      {username:'ijazah', password:'ijazah123', role:'operator_ijazah', fullName:'Operator Ijazah'},
+      {username:'skpi', password:'skpi123', role:'operator_skpi', fullName:'Operator SKPI'},
+      {username:'pimpinan', password:'pimpinan123', role:'pimpinan', fullName:'Pimpinan Perguruan Tinggi'},
+      {username:'viewer', password:'viewer123', role:'viewer', fullName:'Auditor'}
+    ];
+    for (const u of defaults) {
+      const hash = await hashPassword(u.password);
+      await db.put('users', {
+        id: db.uid('usr'),
+        username: u.username,
+        passwordHash: hash,
+        role: u.role,
+        fullName: u.fullName,
+        active: true,
+        createdAt: new Date().toISOString()
+      });
+    }
+  }
+}
+
+async function doLogin(username, password) {
+  const users = await db.getAll('users');
+  const user = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.active);
+  if (!user) return {ok:false, msg:'Username tidak ditemukan atau nonaktif'};
+  const hash = await hashPassword(password);
+  if (hash !== user.passwordHash) return {ok:false, msg:'Password salah'};
+  return {ok:true, user};
+}
+
+function logout() {
+  app.user = null;
+  localStorage.removeItem('ijazah_skpi_session');
+  logAudit('Logout', '');
+  app.page = 'landing';
+  render();
+}
+
+/* ================= SETTINGS ================= */
+async function loadSettings() {
+  let s = await db.get('settings', 'institution');
+  if (!s) {
+    s = {
+      id: 'institution',
+      institutionName: 'Universitas Contoh Nusantara',
+      shortName: 'UCN',
+      institutionType: 'Universitas',
+      npp: '001234',
+      address: 'Jl. Pendidikan No. 1',
+      city: 'Jakarta',
+      province: 'DKI Jakarta',
+      website: 'https://ucn.ac.id',
+      email: 'info@ucn.ac.id',
+      phone: '(021) 1234567',
+      faculty: 'Fakultas Teknik',
+      prodi: 'Teknik Informatika',
+      npps: '12345',
+      jenjang: 'Sarjana',
+      gelar: 'S.Kom.',
+      accreditation: 'A',
+      accreditationDecree: 'SK No. 1234/BAN-PT/2024',
+      leaderName: 'Prof. Dr. Ir. Budi Santoso, M.T.',
+      leaderTitle: 'Rektor',
+      signerName: 'Prof. Dr. Ir. Budi Santoso, M.T.',
+      signerTitle: 'Rektor',
+      signerNidn: '0012345678',
+      publishPlace: 'Jakarta',
+      logo: '',
+      signature: '',
+      stamp: '',
+      qrBaseUrl: 'https://verify.ucn.ac.id/doc/',
+      version: '1.0.0'
+    };
+    await db.put('settings', s);
+  }
+  app.settings = s;
+  return s;
+}
+
+/* ================= DUMMY DATA ================= */
+async function seedDummyData() {
+  const existing = await db.getAll('students');
+  if (existing.length > 0) return;
+  const firstNames = ['Andi','Budi','Citra','Dewi','Eko','Fajar','Gita','Hadi','Indah','Joko','Kartika','Lestari','Maya','Nanda','Oki','Putri','Qori','Rina','Sari','Tono','Umar','Vina','Wawan','Yuni','Zainal','Agus','Bambang','Cahyo','Dian','Eka','Farah','Gilang','Hesti','Irfan','Jihan','Kurnia','Lina','Mega','Nico','Oka','Puspita','Raka','Sinta','Teguh','Utari','Vera','Widi','Yoga','Zulfa','Arif'];
+  const lastNames = ['Santoso','Wijaya','Kusuma','Pratama','Nugraha','Saputra','Lestari','Hidayat','Rahman','Setiawan','Purnama','Permata','Ramadhan','Firdaus','Maulana'];
+  const prodis = ['Teknik Informatika','Sistem Informasi','Manajemen','Akuntansi','Hukum','Kedokteran','Teknik Sipil','Psikologi'];
+  const jenjangs = ['Sarjana','Magister','Diploma'];
+  const gelars = {'Sarjana':'S.Kom.','Magister':'M.Kom.','Diploma':'A.Md.'};
+
+  for (let i = 0; i < 50; i++) {
+    const fn = firstNames[i % firstNames.length];
+    const ln = lastNames[i % lastNames.length];
+    const prodi = prodis[i % prodis.length];
+    const jenjang = jenjangs[i % jenjangs.length];
+    const angkatan = 2019 + (i % 4);
+    const tahunLulus = angkatan + 4;
+    const ipk = (2.75 + (i % 13) * 0.1).toFixed(2);
+    const nim = `${angkatan}${String(i+1).padStart(5,'0')}`;
+    await db.put('students', {
+      id: db.uid('stu'),
+      nim,
+      fullName: `${fn} ${ln}`,
+      birthPlace: ['Jakarta','Bandung','Surabaya','Medan','Semarang'][i % 5],
+      birthDate: `${1999 + (i%4)}-${String((i%12)+1).padStart(2,'0')}-${String((i%27)+1).padStart(2,'0')}`,
+      gender: i % 2 === 0 ? 'L' : 'P',
+      nationality: 'Indonesia',
+      phone: `0812${String(10000000 + i).slice(0,8)}`,
+      email: `${fn.toLowerCase()}.${ln.toLowerCase()}${i}@student.ucn.ac.id`,
+      address: `Jl. Contoh No. ${i+1}, Jakarta`,
+      prodi,
+      jenjang,
+      faculty: 'Fakultas Teknik',
+      angkatan: String(angkatan),
+      tahunMasuk: String(angkatan),
+      semesterMasuk: '1',
+      tahunLulus: String(tahunLulus),
+      graduationDate: `${tahunLulus}-08-${String((i%28)+1).padStart(2,'0')}`,
+      ipk,
+      predikat: parseFloat(ipk) >= 3.5 ? 'Cum Laude' : parseFloat(ipk) >= 3.0 ? 'Sangat Memuaskan' : 'Memuaskan',
+      gelar: gelars[jenjang],
+      photo: '',
+      graduationStatus: 'Lulus',
+      graduationDecree: `SK/${tahunLulus}/UCN/${String(i+1).padStart(4,'0')}`,
+      nationalDiplomaNumber: '',
+      internalDiplomaNumber: `UCN/IJZ/${tahunLulus}/${String(i+1).padStart(4,'0')}`,
+      skpiNumber: `UCN/SKPI/${tahunLulus}/${String(i+1).padStart(4,'0')}`,
+      isDemo: true,
+      createdAt: new Date().toISOString()
+    });
+  }
+  // Sample competencies for first 10 students
+  const competencies = ['Mampu merancang sistem informasi','Menguasai pemrograman web modern','Mampu menganalisis data statistik','Menguasai manajemen proyek','Mampu berkomunikasi efektif'];
+  const allStudents = await db.getAll('students');
+  for (let i = 0; i < Math.min(10, allStudents.length); i++) {
+    for (let j = 0; j < 3; j++) {
+      await db.put('skpi_competencies', {
+        id: db.uid('cmp'),
+        studentId: allStudents[i].id,
+        category: ['Kompetensi Utama','Kompetensi Khusus','Keterampilan Umum'][j],
+        content: competencies[(i+j) % competencies.length],
+        createdAt: new Date().toISOString()
+      });
+    }
+  }
+}
+
+/* ================= TEMPLATE ENGINE ================= */
+function replacePlaceholders(content, student, settings) {
+  if (!content) return '';
+  const map = {
+    'NAMA_PERGURUAN_TINGGI': settings.institutionName || '',
+    'NAMA_SINGKAT': settings.shortName || '',
+    'NOMOR_POKOK_PERGURUAN_TINGGI': settings.npp || '',
+    'ALAMAT': settings.address || '',
+    'KOTA': settings.city || '',
+    'PROVINSI': settings.province || '',
+    'WEBSITE': settings.website || '',
+    'EMAIL': settings.email || '',
+    'TELEPON': settings.phone || '',
+    'FAKULTAS': settings.faculty || '',
+    'PROGRAM_STUDI': student?.prodi || settings.prodi || '',
+    'NOMOR_POKOK_PROGRAM_STUDI': settings.npps || '',
+    'JENJANG': student?.jenjang || settings.jenjang || '',
+    'GELAR': student?.gelar || settings.gelar || '',
+    'NAMA_MAHASISWA': student?.fullName || '',
+    'NIM': student?.nim || '',
+    'TEMPAT_LAHIR': student?.birthPlace || '',
+    'TANGGAL_LAHIR': fmtDate(student?.birthDate),
+    'NOMOR_IJAZAH_NASIONAL': student?.nationalDiplomaNumber || '',
+    'NOMOR_IJAZAH_INTERNAL': student?.internalDiplomaNumber || '',
+    'NOMOR_SKPI': student?.skpiNumber || '',
+    'TANGGAL_KELULUSAN': fmtDate(student?.graduationDate),
+    'TEMPAT_PENERBITAN': settings.publishPlace || settings.city || '',
+    'TANGGAL_PENERBITAN': fmtDate(today()),
+    'NAMA_PIMPINAN': settings.leaderName || '',
+    'JABATAN_PIMPINAN': settings.leaderTitle || '',
+    'NAMA_PENANDATANGAN': settings.signerName || settings.leaderName || '',
+    'JABATAN_PENANDATANGAN': settings.signerTitle || settings.leaderTitle || '',
+    'NIDN': settings.signerNidn || '',
+    'IPK': student?.ipk || '',
+    'PREDIKAT': student?.predikat || '',
+    'ANGKATAN': student?.angkatan || '',
+    'TAHUN_LULUS': student?.tahunLulus || '',
+    'NOMOR_KEPUTUSAN': student?.graduationDecree || ''
+  };
+  return content.replace(/\{\{([A-Z_0-9]+)\}\}/g, (m, k) => (map[k] !== undefined ? map[k] : m));
+}
+
+async function createTemplateElement(el, student, settings) {
+  const node = document.createElement('div');
+  node.style.cssText = `position:absolute;left:${el.x}mm;top:${el.y}mm;width:${el.w}mm;height:${el.h}mm;`;
+  if (el.type === 'text') {
+    const st = el.style || {};
+    node.style.fontFamily = st.fontFamily || 'Times New Roman';
+    node.style.fontSize = (st.fontSize || 14) + 'pt';
+    node.style.fontWeight = st.fontWeight || 'normal';
+    node.style.fontStyle = st.fontStyle || 'normal';
+    node.style.color = st.color || '#000000';
+    node.style.textAlign = st.textAlign || 'left';
+    node.style.lineHeight = st.lineHeight || 1.3;
+    node.style.overflow = 'hidden';
+    node.style.whiteSpace = 'pre-wrap';
+    node.innerHTML = esc(replacePlaceholders(el.content, student, settings));
+  } else if (el.type === 'logo') {
+    const src = settings.logo || '';
+    if (src) node.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:contain;">`;
+  } else if (el.type === 'signature') {
+    const src = settings.signature || '';
+    if (src) node.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:contain;">`;
+  } else if (el.type === 'stamp') {
+    const src = settings.stamp || '';
+    if (src) node.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:contain;">`;
+  } else if (el.type === 'image') {
+    if (el.src) node.innerHTML = `<img src="${el.src}" style="width:100%;height:100%;object-fit:contain;">`;
+  } else if (el.type === 'qr') {
+    const qrText = student ? `${settings.qrBaseUrl || 'ID:'}${student.id}` : 'IJAZAH-SKPI-PRO';
+    try {
+      const dataUrl = await QRCode.toDataURL(qrText, {width: 300, margin: 1});
+      node.innerHTML = `<img src="${dataUrl}" style="width:100%;height:100%;">`;
+    } catch(e) {
+      node.innerHTML = '<div style="font-size:8pt;color:#999">QR</div>';
+    }
+  }
+  return node;
+}
+
+async function renderTemplateHTML(template, student, settings) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = `position:relative;width:${template.paper.width}mm;height:${template.paper.height}mm;background:${template.background || '#ffffff'};overflow:hidden;`;
+  for (const el of template.elements) {
+    const node = await createTemplateElement(el, student, settings);
+    wrap.appendChild(node);
+  }
+  return wrap;
+}
+
+async function renderTemplateToCanvas(template, student, settings) {
+  const wrap = await renderTemplateHTML(template, student, settings);
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-99999px;top:0;';
+  holder.appendChild(wrap);
+  document.body.appendChild(holder);
+  await sleep(50);
+  const canvas = await html2canvas(wrap, {scale: 2, useCORS: true, backgroundColor: template.background || '#ffffff', logging: false});
+  holder.remove();
+  return canvas;
+}
+
+async function generatePDFBlob(template, student, settings) {
+  const canvas = await renderTemplateToCanvas(template, student, settings);
+  const imgData = canvas.toDataURL('image/jpeg', 0.95);
+  const orientation = template.paper.width > template.paper.height ? 'landscape' : 'portrait';
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({orientation, unit:'mm', format:[template.paper.width, template.paper.height]});
+  pdf.addImage(imgData, 'JPEG', 0, 0, template.paper.width, template.paper.height);
+  return pdf.output('blob');
+}
+
+/* ================= DEFAULT TEMPLATES ================= */
+async function ensureTemplates() {
+  const existing = await db.getAll('templates');
+  if (existing.length > 0) { app.templates = existing; return; }
+  const ijazahTpl = {
+    id: db.uid('tpl'),
+    name: 'Template Ijazah Sarjana',
+    type: 'ijazah',
+    paper: {width: 297, height: 210, orientation: 'landscape'},
+    background: '#f8fafc',
+    elements: [
+      {id: db.uid('el'), type:'logo', x:20, y:15, w:22, h:22},
+      {id: db.uid('el'), type:'text', x:50, y:12, w:200, h:12, content:'KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI', style:{fontFamily:'Times New Roman', fontSize:11, fontWeight:'bold', color:'#1e3a8a', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:50, y:23, w:200, h:14, content:'{{NAMA_PERGURUAN_TINGGI}}', style:{fontFamily:'Times New Roman', fontSize:16, fontWeight:'bold', color:'#1e3a8a', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:50, y:34, w:200, h:8, content:'{{ALAMAT}} • {{WEBSITE}}', style:{fontFamily:'Times New Roman', fontSize:9, color:'#475569', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:0, y:50, w:297, h:15, content:'IJAZAH', style:{fontFamily:'Times New Roman', fontSize:32, fontWeight:'bold', color:'#1e3a8a', textAlign:'center', letterSpacing:'8px'}},
+      {id: db.uid('el'), type:'text', x:0, y:65, w:297, h:7, content:'PROGRAM PENDIDIKAN {{JENJANG}}', style:{fontFamily:'Times New Roman', fontSize:12, color:'#334155', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:30, y:85, w:237, h:8, content:'Diberikan kepada:', style:{fontFamily:'Times New Roman', fontSize:11, color:'#475569', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:30, y:95, w:237, h:18, content:'{{NAMA_MAHASISWA}}', style:{fontFamily:'Times New Roman', fontSize:26, fontWeight:'bold', color:'#0f172a', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:30, y:115, w:237, h:8, content:'NIM: {{NIM}}', style:{fontFamily:'Times New Roman', fontSize:12, color:'#334155', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:30, y:128, w:237, h:7, content:'Tempat, Tanggal Lahir: {{TEMPAT_LAHIR}}, {{TANGGAL_LAHIR}}', style:{fontFamily:'Times New Roman', fontSize:10, color:'#475569', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:30, y:138, w:237, h:7, content:'Program Studi: {{PROGRAM_STUDI}} — Gelar: {{GELAR}}', style:{fontFamily:'Times New Roman', fontSize:11, color:'#334155', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:30, y:148, w:237, h:7, content:'Lulus pada tanggal {{TANGGAL_KELULUSAN}} dengan IPK {{IPK}} ({{PREDIKAT}})', style:{fontFamily:'Times New Roman', fontSize:10, color:'#334155', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:30, y:160, w:237, h:7, content:'Nomor Ijazah Nasional: {{NOMOR_IJAZAH_NASIONAL}}', style:{fontFamily:'Times New Roman', fontSize:10, color:'#334155', textAlign:'center'}},
+      {id: db.uid('el'), type:'signature', x:200, y:170, w:35, h:20},
+      {id: db.uid('el'), type:'stamp', x:215, y:170, w:28, h:28},
+      {id: db.uid('el'), type:'text', x:190, y:190, w:55, h:5, content:'{{NAMA_PENANDATANGAN}}', style:{fontFamily:'Times New Roman', fontSize:9, fontWeight:'bold', color:'#0f172a', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:190, y:195, w:55, h:5, content:'{{JABATAN_PENANDATANGAN}}', style:{fontFamily:'Times New Roman', fontSize:8, color:'#475569', textAlign:'center'}},
+      {id: db.uid('el'), type:'qr', x:20, y:170, w:22, h:22}
+    ]
+  };
+  const skpiTpl = {
+    id: db.uid('tpl'),
+    name: 'Template SKPI',
+    type: 'skpi',
+    paper: {width: 210, height: 297, orientation: 'portrait'},
+    background: '#ffffff',
+    elements: [
+      {id: db.uid('el'), type:'logo', x:15, y:12, w:20, h:20},
+      {id: db.uid('el'), type:'text', x:40, y:10, w:155, h:10, content:'{{NAMA_PERGURUAN_TINGGI}}', style:{fontFamily:'Times New Roman', fontSize:13, fontWeight:'bold', color:'#1e3a8a', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:40, y:20, w:155, h:8, content:'{{ALAMAT}} — {{WEBSITE}}', style:{fontFamily:'Times New Roman', fontSize:8, color:'#475569', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:0, y:32, w:210, h:12, content:'SURAT KETERANGAN PENDAMPING IJAZAH', style:{fontFamily:'Times New Roman', fontSize:14, fontWeight:'bold', color:'#0f172a', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:0, y:44, w:210, h:6, content:'Nomor: {{NOMOR_SKPI}}', style:{fontFamily:'Times New Roman', fontSize:9, color:'#475569', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:15, y:56, w:180, h:6, content:'1. Identitas Pemegang Kualifikasi', style:{fontFamily:'Times New Roman', fontSize:10, fontWeight:'bold', color:'#1e3a8a', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:20, y:64, w:175, h:20, content:'Nama: {{NAMA_MAHASISWA}}\nTempat, Tanggal Lahir: {{TEMPAT_LAHIR}}, {{TANGGAL_LAHIR}}\nNIM: {{NIM}}', style:{fontFamily:'Times New Roman', fontSize:9, color:'#0f172a', textAlign:'left', lineHeight:'1.5'}},
+      {id: db.uid('el'), type:'text', x:15, y:88, w:180, h:6, content:'2. Identitas Kualifikasi', style:{fontFamily:'Times New Roman', fontSize:10, fontWeight:'bold', color:'#1e3a8a', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:20, y:96, w:175, h:20, content:'Nama Kualifikasi: {{JENJANG}}\nGelar: {{GELAR}}\nBidang Studi: {{PROGRAM_STUDI}}', style:{fontFamily:'Times New Roman', fontSize:9, color:'#0f172a', textAlign:'left', lineHeight:'1.5'}},
+      {id: db.uid('el'), type:'text', x:15, y:120, w:180, h:6, content:'3. Level Kualifikasi', style:{fontFamily:'Times New Roman', fontSize:10, fontWeight:'bold', color:'#1e3a8a', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:20, y:128, w:175, h:14, content:'Jenjang KKNI sesuai ketentuan.\nLama program: 4 tahun\nPersyaratan masuk: Lulusan SMA/SMK sederajat', style:{fontFamily:'Times New Roman', fontSize:9, color:'#0f172a', textAlign:'left', lineHeight:'1.5'}},
+      {id: db.uid('el'), type:'text', x:15, y:146, w:180, h:6, content:'4. Muatan dan Hasil Pembelajaran', style:{fontFamily:'Times New Roman', fontSize:10, fontWeight:'bold', color:'#1e3a8a', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:20, y:154, w:175, h:30, content:'Kompetensi utama dan capaian pembelajaran lulusan sesuai program studi {{PROGRAM_STUDI}}.\n\n(Daftar kompetensi terperinci tersedia pada lampiran.)', style:{fontFamily:'Times New Roman', fontSize:9, color:'#0f172a', textAlign:'left', lineHeight:'1.5'}},
+      {id: db.uid('el'), type:'text', x:15, y:188, w:180, h:6, content:'5. Aktivitas dan Prestasi', style:{fontFamily:'Times New Roman', fontSize:10, fontWeight:'bold', color:'#1e3a8a', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:20, y:196, w:175, h:25, content:'Sertifikat kompetensi, pelatihan, seminar, workshop, magang, dan pengalaman organisasi.\n\n(Daftar aktivitas terperinci tersedia pada lampiran.)', style:{fontFamily:'Times New Roman', fontSize:9, color:'#0f172a', textAlign:'left', lineHeight:'1.5'}},
+      {id: db.uid('el'), type:'text', x:15, y:225, w:180, h:6, content:'6. Informasi Tambahan', style:{fontFamily:'Times New Roman', fontSize:10, fontWeight:'bold', color:'#1e3a8a', textAlign:'left'}},
+      {id: db.uid('el'), type:'text', x:20, y:233, w:175, h:12, content:'Akses pendidikan lanjutan: Program Magister/Profesi.\nSumber informasi resmi: {{WEBSITE}}', style:{fontFamily:'Times New Roman', fontSize:9, color:'#0f172a', textAlign:'left', lineHeight:'1.5'}},
+      {id: db.uid('el'), type:'signature', x:130, y:250, w:30, h:18},
+      {id: db.uid('el'), type:'stamp', x:145, y:250, w:22, h:22},
+      {id: db.uid('el'), type:'text', x:120, y:270, w:50, h:5, content:'{{NAMA_PENANDATANGAN}}', style:{fontFamily:'Times New Roman', fontSize:8, fontWeight:'bold', color:'#0f172a', textAlign:'center'}},
+      {id: db.uid('el'), type:'text', x:120, y:275, w:50, h:5, content:'{{JABATAN_PENANDATANGAN}}', style:{fontFamily:'Times New Roman', fontSize:7, color:'#475569', textAlign:'center'}},
+      {id: db.uid('el'), type:'qr', x:15, y:250, w:20, h:20}
+    ]
+  };
+  await db.put('templates', ijazahTpl);
+  await db.put('templates', skpiTpl);
+  app.templates = [ijazahTpl, skpiTpl];
+}
+
+/* ================= RENDER: LAYOUT ================= */
+const SIDEBAR_MENU = [
+  {section:'Utama', icon:'fa-chart-pie', items:[
+    {id:'dashboard', icon:'fa-chart-pie', label:'Dashboard'}
+  ]},
+  {section:'Master Data', icon:'fa-database', items:[
+    {id:'students', icon:'fa-user-graduate', label:'Data Mahasiswa'},
+    {id:'prodi', icon:'fa-book', label:'Program Studi'},
+    {id:'graduation', icon:'fa-graduation-cap', label:'Data Kelulusan'},
+    {id:'leaders', icon:'fa-user-tie', label:'Data Pimpinan'}
+  ]},
+  {section:'Import Data', icon:'fa-file-import', items:[
+    {id:'import_excel', icon:'fa-file-excel', label:'Import Excel'},
+    {id:'import_pdf', icon:'fa-file-pdf', label:'Import PDF'},
+    {id:'import_word', icon:'fa-file-word', label:'Import Word'},
+    {id:'import_history', icon:'fa-history', label:'Riwayat Import'}
+  ]},
+  {section:'Manajemen Ijazah', icon:'fa-certificate', items:[
+    {id:'ijazah_numbers', icon:'fa-hashtag', label:'Input Nomor Ijazah'},
+    {id:'generate_ijazah', icon:'fa-cogs', label:'Generate Ijazah'},
+    {id:'template_ijazah', icon:'fa-palette', label:'Template Ijazah'},
+    {id:'archive_ijazah', icon:'fa-archive', label:'Arsip Ijazah'}
+  ]},
+  {section:'Manajemen SKPI', icon:'fa-scroll', items:[
+    {id:'skpi_competencies', icon:'fa-list-check', label:'Input Kompetensi'},
+    {id:'skpi_activities', icon:'fa-medal', label:'Aktivitas Mahasiswa'},
+    {id:'generate_skpi', icon:'fa-cogs', label:'Generate SKPI'},
+    {id:'template_skpi', icon:'fa-palette', label:'Template SKPI'},
+    {id:'archive_skpi', icon:'fa-archive', label:'Arsip SKPI'}
+  ]},
+  {section:'Print Center', icon:'fa-print', items:[
+    {id:'print_ijazah', icon:'fa-print', label:'Print Ijazah Massal'},
+    {id:'print_skpi', icon:'fa-print', label:'Print SKPI Massal'},
+    {id:'download_pdf', icon:'fa-file-pdf', label:'Download PDF'},
+    {id:'download_zip', icon:'fa-file-zipper', label:'Download ZIP'}
+  ]},
+  {section:'Verifikasi & Laporan', icon:'fa-chart-bar', items:[
+    {id:'verify', icon:'fa-qrcode', label:'Verifikasi Dokumen'},
+    {id:'reports', icon:'fa-chart-bar', label:'Laporan'},
+    {id:'regulations', icon:'fa-gavel', label:'Regulasi & Kepatuhan'}
+  ]},
+  {section:'Sistem', icon:'fa-gear', items:[
+    {id:'backup', icon:'fa-database', label:'Backup & Restore'},
+    {id:'audit', icon:'fa-clipboard-list', label:'Audit Log'},
+    {id:'settings_institution', icon:'fa-building-columns', label:'Identitas Perguruan Tinggi'},
+    {id:'settings_logo', icon:'fa-image', label:'Logo & Tanda Tangan'},
+    {id:'settings_document', icon:'fa-file-lines', label:'Pengaturan Dokumen'},
+    {id:'settings_users', icon:'fa-users-gear', label:'Pengaturan Pengguna'},
+    {id:'settings_system', icon:'fa-gear', label:'Pengaturan Sistem'}
+  ]}
+];
+
+function renderSidebar() {
+  const allowed = ROLES[app.user.role]?.pages || [];
+  let html = '';
+  SIDEBAR_MENU.forEach(sec => {
+    const visible = sec.items.filter(it => allowed.includes(it.id));
+    if (visible.length === 0) return;
+    if (sec.section === 'Utama') {
+      visible.forEach(it => {
+        html += `<div class="nav-item ${app.page === it.id ? 'active' : ''}" onclick="go('${it.id}')"><i class="fas ${it.icon}"></i><span class="menu-label">${it.label}</span></div>`;
+      });
+      return;
+    }
+    const hasActive = visible.some(it => it.id === app.page);
+    const isOpen = app.openMenus[sec.section] ?? hasActive;
+    html += `<div class="nav-group">
+      <div class="nav-group-head ${isOpen ? 'open' : ''} ${hasActive ? 'has-active' : ''}" onclick="toggleSubmenu('${sec.section}')">
+        <i class="fas ${sec.icon} group-icon"></i><span class="menu-label">${sec.section}</span><span class="menu-label nav-chevron"><i class="fas fa-chevron-down"></i></span>
+      </div>
+      <div class="nav-submenu ${isOpen ? 'open' : ''}">`;
+    visible.forEach(it => {
+      html += `<div class="nav-item ${app.page === it.id ? 'active' : ''}" onclick="go('${it.id}')"><i class="fas ${it.icon}"></i><span class="menu-label">${it.label}</span></div>`;
+    });
+    html += `</div></div>`;
+  });
+  return html;
+}
+
+function toggleSubmenu(section) {
+  if (app.sidebarCollapsed) {
+    app.sidebarCollapsed = false;
+    app.openMenus[section] = true;
+    render();
+    return;
+  }
+  const sec = SIDEBAR_MENU.find(s => s.section === section);
+  const hasActive = sec ? sec.items.some(it => it.id === app.page) : false;
+  const isOpen = app.openMenus[section] ?? hasActive;
+  app.openMenus[section] = !isOpen;
+  render();
+}
+
+function renderLayout(content) {
+  return `<div class="flex min-h-screen">
+    <aside class="sidebar ${app.sidebarCollapsed?'collapsed':''} bg-white border-r border-gray-200 flex-shrink-0 flex flex-col" style="width:${app.sidebarCollapsed?'70px':'260px'}">
+      <div class="sidebar-head p-4 border-b border-gray-200 flex items-center gap-2">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center flex-shrink-0"><i class="fas fa-graduation-cap"></i></div>
+        <div class="menu-label flex-1 overflow-hidden">
+          <div class="font-bold text-gray-900 text-sm truncate">IJAZAH & SKPI PRO</div>
+          <div class="text-[10px] text-gray-500 truncate">${esc(app.settings.shortName || 'Institusi')}</div>
+        </div>
+        <button onclick="toggleSidebar()" class="text-gray-400 hover:text-gray-700 p-1"><i class="fas fa-bars"></i></button>
+      </div>
+      <nav class="flex-1 overflow-y-auto py-2">${renderSidebar()}</nav>
+      <div class="sidebar-foot p-3 border-t border-gray-200">
+        <div class="flex items-center gap-2 mb-2">
+          <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold flex-shrink-0">${esc((app.user.fullName || app.user.username).slice(0,2).toUpperCase())}</div>
+          <div class="menu-label flex-1 overflow-hidden">
+            <div class="text-xs font-semibold text-gray-900 truncate">${esc(app.user.fullName || app.user.username)}</div>
+            <div class="text-[10px] text-gray-500 truncate">${ROLES[app.user.role]?.name || app.user.role}</div>
+          </div>
+        </div>
+        <button onclick="logout()" class="btn btn-secondary w-full justify-center text-xs"><i class="fas fa-sign-out-alt"></i><span class="menu-label">Logout</span></button>
+      </div>
+    </aside>
+    <main class="flex-1 min-w-0">
+      <header class="bg-white border-b border-gray-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-10">
+        <div class="min-w-0">
+          <h1 class="font-bold text-gray-900 text-lg truncate" id="page-title">Dashboard</h1>
+          <p class="text-xs text-gray-500 truncate" id="page-subtitle">Sistem Administrasi Kelulusan Perguruan Tinggi</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-gray-500 hidden md:inline">${esc(app.settings.institutionName)}</span>
+          <span class="badge badge-blue">v${esc(app.settings.version)}</span>
+        </div>
+      </header>
+      <div class="p-4 sm:p-6" id="page-content">${content}</div>
+    </main>
+  </div>`;
+}
+
+function toggleSidebar() {
+  app.sidebarCollapsed = !app.sidebarCollapsed;
+  render();
+}
+
+/* ================= ROUTER ================= */
+function go(page) {
+  const allowed = ROLES[app.user.role]?.pages || [];
+  if (!allowed.includes(page)) { toast('Akses ditolak untuk role Anda', 'error'); return; }
+  const sec = SIDEBAR_MENU.find(s => s.items.some(it => it.id === page));
+  if (sec) app.openMenus[sec.section] = true;
+  app.page = page;
+  render();
+}
+
+function render() {
+  const appEl = document.getElementById('app');
+  if (app.page === 'landing') { appEl.innerHTML = renderLanding(); bindLanding(); return; }
+  if (app.page === 'login') { appEl.innerHTML = renderLogin(); bindLogin(); return; }
+  const pages = {
+    dashboard: renderDashboard,
+    students: renderStudents,
+    prodi: renderProdi,
+    graduation: renderGraduation,
+    leaders: renderLeaders,
+    import_excel: renderImportExcel,
+    import_pdf: renderImportPDF,
+    import_word: renderImportWord,
+    import_history: renderImportHistory,
+    ijazah_numbers: renderIjazahNumbers,
+    generate_ijazah: () => renderGenerate('ijazah'),
+    template_ijazah: () => renderTemplateEditor('ijazah'),
+    archive_ijazah: () => renderArchive('ijazah'),
+    skpi_competencies: renderSkpiCompetencies,
+    skpi_activities: renderSkpiActivities,
+    generate_skpi: () => renderGenerate('skpi'),
+    template_skpi: () => renderTemplateEditor('skpi'),
+    archive_skpi: () => renderArchive('skpi'),
+    print_ijazah: () => renderPrintCenter('ijazah'),
+    print_skpi: () => renderPrintCenter('skpi'),
+    download_pdf: () => renderDownloadCenter('pdf'),
+    download_zip: () => renderDownloadCenter('zip'),
+    verify: renderVerify,
+    reports: renderReports,
+    regulations: renderRegulations,
+    backup: renderBackup,
+    audit: renderAudit,
+    settings_institution: renderSettingsInstitution,
+    settings_logo: renderSettingsLogo,
+    settings_document: renderSettingsDocument,
+    settings_users: renderSettingsUsers,
+    settings_system: renderSettingsSystem
+  };
+  const fn = pages[app.page];
+  if (!fn) { appEl.innerHTML = renderLayout('<div class="text-red-600">Halaman tidak ditemukan</div>'); return; }
+  const content = fn();
+  appEl.innerHTML = renderLayout(content);
+  const titles = {
+    dashboard:['Dashboard','Ringkasan sistem administrasi kelulusan'],
+    students:['Data Mahasiswa','Kelola master data mahasiswa'],
+    prodi:['Program Studi','Pengaturan program studi'],
+    graduation:['Data Kelulusan','Kelola data kelulusan mahasiswa'],
+    leaders:['Data Pimpinan','Informasi pimpinan dan penandatangan'],
+    import_excel:['Import Excel','Import data massal dari file Excel'],
+    import_pdf:['Import PDF','Import dokumen PDF sebagai arsip'],
+    import_word:['Import Word','Import dokumen Word'],
+    import_history:['Riwayat Import','Riwayat proses import data'],
+    ijazah_numbers:['Input Nomor Ijazah','Kelola nomor ijazah nasional dan internal'],
+    generate_ijazah:['Generate Ijazah','Buat dokumen ijazah massal'],
+    template_ijazah:['Template Ijazah','Desain template ijazah'],
+    archive_ijazah:['Arsip Ijazah','Arsip dokumen ijazah'],
+    skpi_competencies:['Input Kompetensi','Kelola kompetensi SKPI mahasiswa'],
+    skpi_activities:['Aktivitas Mahasiswa','Kelola aktivitas dan prestasi'],
+    generate_skpi:['Generate SKPI','Buat dokumen SKPI massal'],
+    template_skpi:['Template SKPI','Desain template SKPI'],
+    archive_skpi:['Arsip SKPI','Arsip dokumen SKPI'],
+    print_ijazah:['Print Ijazah Massal','Cetak ijazah secara massal'],
+    print_skpi:['Print SKPI Massal','Cetak SKPI secara massal'],
+    download_pdf:['Download PDF','Unduh dokumen PDF'],
+    download_zip:['Download ZIP','Unduh arsip ZIP berisi PDF'],
+    verify:['Verifikasi Dokumen','Verifikasi keaslian dokumen'],
+    reports:['Laporan','Rekapitulasi dan ekspor laporan'],
+    regulations:['Regulasi & Kepatuhan','Referensi regulasi Indonesia'],
+    backup:['Backup & Restore','Backup dan restore database'],
+    audit:['Audit Log','Riwayat aktivitas pengguna'],
+    settings_institution:['Identitas Perguruan Tinggi','Pengaturan identitas institusi'],
+    settings_logo:['Logo & Tanda Tangan','Pengaturan logo, tanda tangan, stempel'],
+    settings_document:['Pengaturan Dokumen','Pengaturan penomoran dan verifikasi'],
+    settings_users:['Pengaturan Pengguna','Kelola akun pengguna'],
+    settings_system:['Pengaturan Sistem','Pengaturan aplikasi']
+  };
+  const t = titles[app.page] || ['Halaman',''];
+  document.getElementById('page-title').textContent = t[0];
+  document.getElementById('page-subtitle').textContent = t[1];
+}
+
+/* ================= LANDING ================= */
+function renderLanding() {
+  return `<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+    <nav class="bg-white/80 backdrop-blur border-b border-gray-200 sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center"><i class="fas fa-graduation-cap text-lg"></i></div>
+          <div>
+            <div class="font-bold text-gray-900 text-lg">IJAZAH & SKPI PRO</div>
+            <div class="text-xs text-gray-500">Sistem Administrasi Kelulusan</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="btn btn-secondary" onclick="scrollToFeatures()">Lihat Fitur</button>
+          <button class="btn btn-primary" onclick="showLogin()"><i class="fas fa-sign-in-alt"></i> Masuk Aplikasi</button>
+        </div>
+      </div>
+    </nav>
+    <section class="max-w-7xl mx-auto px-6 pt-16 pb-12">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-5">
+          <i class="fas fa-shield-halved"></i> Local-first • IndexedDB • Tanpa Server
+        </div>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 leading-tight mb-4">IJAZAH & SKPI PRO</h1>
+        <p class="text-lg text-gray-600 mb-2">Sistem Administrasi Kelulusan Perguruan Tinggi yang Cepat, Akurat, dan Terintegrasi.</p>
+        <p class="text-sm text-gray-500 mb-8">Kelola data mahasiswa, import massal Excel, desain template ijazah/SKPI, generate PDF massal, dan cetak dokumen kelulusan dalam satu aplikasi.</p>
+        <div class="flex justify-center gap-3">
+          <button class="btn btn-primary text-base px-6 py-3" onclick="showLogin()"><i class="fas fa-sign-in-alt"></i> Masuk Aplikasi</button>
+          <button class="btn btn-secondary text-base px-6 py-3" onclick="scrollToFeatures()"><i class="fas fa-arrow-down"></i> Lihat Fitur</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-14 max-w-4xl mx-auto" id="landing-stats">
+        <div class="card text-center"><div class="text-3xl font-bold text-blue-600" id="stat-students">0</div><div class="text-xs text-gray-500 mt-1">Total Mahasiswa</div></div>
+        <div class="card text-center"><div class="text-3xl font-bold text-green-600" id="stat-docs">0</div><div class="text-xs text-gray-500 mt-1">Dokumen Diterbitkan</div></div>
+        <div class="card text-center"><div class="text-3xl font-bold text-amber-600" id="stat-pending">0</div><div class="text-xs text-gray-500 mt-1">Menunggu Persetujuan</div></div>
+        <div class="card text-center"><div class="text-3xl font-bold text-purple-600" id="stat-templates">0</div><div class="text-xs text-gray-500 mt-1">Template Dokumen</div></div>
+      </div>
+    </section>
+    <section id="features" class="max-w-7xl mx-auto px-6 py-14">
+      <h2 class="text-2xl font-bold text-gray-900 text-center mb-2">Fitur Utama</h2>
+      <p class="text-center text-gray-500 mb-10 text-sm">Semua yang dibutuhkan operator akademik dalam satu aplikasi</p>
+      <div class="grid md:grid-cols-3 gap-5">
+        ${[
+          ['fa-file-excel','Import Massal Excel','Smart column mapping, validasi NIM ganda, preview sebelum import.'],
+          ['fa-palette','Desain Template Ijazah & SKPI','Editor visual drag & drop dengan placeholder otomatis.'],
+          ['fa-file-pdf','Generate PDF Massal','Batch processing dengan progress bar, tidak membuat browser crash.'],
+          ['fa-print','Print Center','Print massal, download PDF satuan, atau ZIP berisi PDF tiap mahasiswa.'],
+          ['fa-database','Backup & Restore A–B','Paket ZIP berisi database, template, dan arsip dokumen.'],
+          ['fa-qrcode','QR Verifikasi','QR code pada dokumen untuk verifikasi keaslian.'],
+          ['fa-shield-halved','Role-Based Access','6 role pengguna dengan hak akses berbeda.'],
+          ['fa-clipboard-list','Audit Log','Catat seluruh aktivitas pengguna.'],
+          ['fa-gavel','Regulasi & Kepatuhan','Referensi Permendikbudristek, PISN, SKPI, KKNI.']
+        ].map(([i,t,d]) => `<div class="card"><div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3"><i class="fas ${i} text-lg"></i></div><h3 class="font-bold text-gray-900 mb-1">${t}</h3><p class="text-sm text-gray-600">${d}</p></div>`).join('')}
+      </div>
+    </section>
+    <section class="max-w-5xl mx-auto px-6 py-10">
+      <div class="card bg-amber-50 border-amber-200">
+        <h3 class="font-bold text-amber-900 mb-2"><i class="fas fa-circle-info mr-1"></i> Catatan Batasan</h3>
+        <p class="text-sm text-amber-800">Aplikasi ini berjalan lokal di browser. Login lokal, QR verifikasi lokal, dan pengesahan berbasis gambar <b>bukan</b> pengganti autentikasi server, tanda tangan elektronik tersertifikasi (BSrE), atau verifikasi publik. Untuk penggunaan institusional diperlukan integrasi layanan resmi (PISN, BSrE, server institusi). PDF hasil scan tidak terbaca oleh PDF.js dan memerlukan OCR tambahan.</p>
+      </div>
+    </section>
+    <footer class="border-t border-gray-200 py-8 text-center text-sm text-gray-500">
+      <div class="mb-2">IJAZAH & SKPI PRO v${esc(app.settings.version || '1.0.0')} — ${esc(app.settings.institutionName || '')}</div>
+      <div class="font-semibold text-gray-700">Copyright By Youtube Digital ID</div>
+    </footer>
+  </div>`;
+}
+
+function bindLanding() {
+  (async () => {
+    const students = await db.getAll('students');
+    const archives = await db.getAll('archives');
+    const templates = await db.getAll('templates');
+    const pending = archives.filter(a => a.status !== 'signed').length;
+    document.getElementById('stat-students').textContent = students.length;
+    document.getElementById('stat-docs').textContent = archives.length;
+    document.getElementById('stat-pending').textContent = pending;
+    document.getElementById('stat-templates').textContent = templates.length;
+  })();
+}
+
+function scrollToFeatures() {
+  document.getElementById('features')?.scrollIntoView({behavior:'smooth'});
+}
+
+function showLogin() {
+  app.page = 'login';
+  render();
+}
+
+/* ================= LOGIN ================= */
+function renderLogin() {
+  return `<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto mb-3"><i class="fas fa-graduation-cap text-2xl"></i></div>
+        <h1 class="text-2xl font-bold text-gray-900">IJAZAH & SKPI PRO</h1>
+        <p class="text-sm text-gray-500 mt-1">Masuk untuk mengakses aplikasi</p>
+      </div>
+      <div class="card">
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label>Username</label>
+            <input class="input" id="login-username" placeholder="admin" autocomplete="username" required>
+          </div>
+          <div>
+            <label>Password</label>
+            <input class="input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+          </div>
+          <div id="login-error" class="hidden text-sm text-red-600 bg-red-50 p-2 rounded"></div>
+          <button type="submit" class="btn btn-primary w-full justify-center py-2.5" id="login-btn"><i class="fas fa-sign-in-alt"></i> Masuk</button>
+        </form>
+        <div class="mt-5 pt-4 border-t border-gray-200">
+          <div class="text-xs text-gray-500 mb-2">Akun demo (password default):</div>
+          <div class="grid grid-cols-2 gap-1 text-[11px] text-gray-600">
+            <div><b>admin</b> / admin123</div>
+            <div><b>akademik</b> / akademik123</div>
+            <div><b>ijazah</b> / ijazah123</div>
+            <div><b>skpi</b> / skpi123</div>
+            <div><b>pimpinan</b> / pimpinan123</div>
+            <div><b>viewer</b> / viewer123</div>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-4">
+        <button class="text-sm text-gray-500 hover:text-gray-800" onclick="app.page='landing';render()"><i class="fas fa-arrow-left mr-1"></i> Kembali ke beranda</button>
+      </div>
+      <div class="text-center text-xs text-gray-400 mt-6">Copyright By Youtube Digital ID</div>
+    </div>
+  </div>`;
+}
+
+function bindLogin() {
+  document.getElementById('login-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('login-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...';
+    const u = document.getElementById('login-username').value.trim();
+    const p = document.getElementById('login-password').value;
+    const res = await doLogin(u, p);
+    if (!res.ok) {
+      document.getElementById('login-error').textContent = res.msg;
+      document.getElementById('login-error').classList.remove('hidden');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Masuk';
+      return;
+    }
+    app.user = res.user;
+    localStorage.setItem('ijazah_skpi_session', res.user.id);
+    await logAudit('Login', `User ${res.user.username} masuk`);
+    app.page = 'dashboard';
+    render();
+  };
+}
+
+/* ================= DASHBOARD ================= */
+function renderDashboard() {
+  const students = app.students;
+  const archives = app.archives;
+  const lulus = students.filter(s => s.graduationStatus === 'Lulus').length;
+  const ijazah = archives.filter(a => a.type === 'ijazah').length;
+  const skpi = archives.filter(a => a.type === 'skpi').length;
+  const pending = archives.filter(a => a.status !== 'signed').length;
+  const ready = archives.filter(a => a.status === 'signed' && !a.printed).length;
+  const printed = archives.filter(a => a.printed).length;
+
+  // Charts
+  const byYear = {};
+  students.forEach(s => { byYear[s.tahunLulus] = (byYear[s.tahunLulus] || 0) + 1; });
+  const byProdi = {};
+  students.forEach(s => { byProdi[s.prodi] = (byProdi[s.prodi] || 0) + 1; });
+  const byStatus = {draft:0, signed:0, printed:0};
+  archives.forEach(a => { if (a.printed) byStatus.printed++; else if (a.status === 'signed') byStatus.signed++; else byStatus.draft++; });
+
+  const maxYear = Math.max(1, ...Object.values(byYear));
+  const maxProdi = Math.max(1, ...Object.values(byProdi));
+
+  return `
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      ${[
+        ['Total Mahasiswa', students.length, 'fa-user-graduate', 'bg-blue-50 text-blue-600'],
+        ['Mahasiswa Lulus', lulus, 'fa-check-circle', 'bg-green-50 text-green-600'],
+        ['Total Ijazah', ijazah, 'fa-certificate', 'bg-purple-50 text-purple-600'],
+        ['Total SKPI', skpi, 'fa-scroll', 'bg-indigo-50 text-indigo-600']
+      ].map(([l,v,i,c]) => `<div class="stat-card"><div class="min-w-0"><div class="text-xs text-gray-500 mb-1 truncate">${l}</div><div class="text-2xl font-bold text-gray-900 truncate">${v}</div></div><div class="stat-icon ${c}"><i class="fas ${i}"></i></div></div>`).join('')}
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      ${[
+        ['Belum Selesai', pending, 'fa-hourglass-half', 'bg-amber-50 text-amber-600'],
+        ['Siap Cetak', ready, 'fa-print', 'bg-blue-50 text-blue-600'],
+        ['Sudah Dicetak', printed, 'fa-check-double', 'bg-green-50 text-green-600'],
+        ['Data Tervalidasi', students.filter(s=>s.nationalDiplomaNumber).length, 'fa-shield-halved', 'bg-teal-50 text-teal-600']
+      ].map(([l,v,i,c]) => `<div class="stat-card"><div class="min-w-0"><div class="text-xs text-gray-500 mb-1 truncate">${l}</div><div class="text-2xl font-bold text-gray-900 truncate">${v}</div></div><div class="stat-icon ${c}"><i class="fas ${i}"></i></div></div>`).join('')}
+    </div>
+    <div class="grid lg:grid-cols-2 gap-5 mb-6">
+      <div class="card min-w-0">
+        <h3 class="font-bold text-gray-900 mb-4 text-sm"><i class="fas fa-chart-bar text-blue-600 mr-1"></i> Kelulusan Berdasarkan Tahun</h3>
+        ${Object.keys(byYear).sort().map(y => `<div class="flex items-center gap-3 mb-2"><div class="text-xs text-gray-600 w-12 shrink-0">${y}</div><div class="flex-1 min-w-0 progress"><div class="progress-bar" style="width:${(byYear[y]/maxYear*100)}%"></div></div><div class="text-xs font-semibold text-gray-700 w-8 shrink-0 text-right">${byYear[y]}</div></div>`).join('') || '<div class="text-sm text-gray-400">Tidak ada data</div>'}
+      </div>
+      <div class="card min-w-0">
+        <h3 class="font-bold text-gray-900 mb-4 text-sm"><i class="fas fa-chart-bar text-blue-600 mr-1"></i> Mahasiswa per Program Studi</h3>
+        ${Object.keys(byProdi).slice(0,8).map(p => `<div class="flex items-center gap-3 mb-2"><div class="text-xs text-gray-600 w-28 shrink-0 truncate">${esc(p)}</div><div class="flex-1 min-w-0 progress"><div class="progress-bar" style="width:${(byProdi[p]/maxProdi*100)}%"></div></div><div class="text-xs font-semibold text-gray-700 w-8 shrink-0 text-right">${byProdi[p]}</div></div>`).join('') || '<div class="text-sm text-gray-400">Tidak ada data</div>'}
+      </div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-5">
+      <div class="card min-w-0">
+        <h3 class="font-bold text-gray-900 mb-4 text-sm"><i class="fas fa-file-lines text-blue-600 mr-1"></i> Status Dokumen</h3>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="text-center p-3 bg-amber-50 rounded-lg"><div class="text-2xl font-bold text-amber-700">${byStatus.draft}</div><div class="text-xs text-amber-600 mt-1">Draft</div></div>
+          <div class="text-center p-3 bg-blue-50 rounded-lg"><div class="text-2xl font-bold text-blue-700">${byStatus.signed}</div><div class="text-xs text-blue-600 mt-1">Disahkan</div></div>
+          <div class="text-center p-3 bg-green-50 rounded-lg"><div class="text-2xl font-bold text-green-700">${byStatus.printed}</div><div class="text-xs text-green-600 mt-1">Dicetak</div></div>
+        </div>
+      </div>
+      <div class="card min-w-0">
+        <h3 class="font-bold text-gray-900 mb-4 text-sm"><i class="fas fa-bell text-blue-600 mr-1"></i> Notifikasi Kesalahan Data</h3>
+        ${(() => {
+          const issues = [];
+          const dupNim = {};
+          students.forEach(s => { dupNim[s.nim] = (dupNim[s.nim]||0)+1; });
+          const dupList = Object.entries(dupNim).filter(([,v]) => v > 1);
+          if (dupList.length) issues.push(`${dupList.length} NIM ganda terdeteksi`);
+          const noName = students.filter(s => !s.fullName).length;
+          if (noName) issues.push(`${noName} mahasiswa tanpa nama lengkap`);
+          const noProdi = students.filter(s => !s.prodi).length;
+          if (noProdi) issues.push(`${noProdi} mahasiswa tanpa program studi`);
+          return issues.length ? issues.map(i => `<div class="flex items-center gap-2 text-sm text-red-600 mb-2"><i class="fas fa-exclamation-circle"></i> ${esc(i)}</div>`).join('') : '<div class="text-sm text-gray-400">Tidak ada masalah data</div>';
+        })()}
+      </div>
+    </div>
+    <div class="card mt-5">
+      <h3 class="font-bold text-gray-900 mb-4 text-sm"><i class="fas fa-clock-rotate-left text-blue-600 mr-1"></i> Aktivitas Terbaru</h3>
+      <div id="recent-activity" class="space-y-2 text-sm text-gray-600">Memuat...</div>
+    </div>
+  `;
+}
+
+async function loadRecentActivity() {
+  const el = document.getElementById('recent-activity');
+  if (!el) return;
+  const logs = (await db.getAll('audit_logs')).sort((a,b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 8);
+  if (logs.length === 0) { el.innerHTML = '<div class="text-sm text-gray-400">Belum ada aktivitas</div>'; return; }
+  el.innerHTML = logs.map(l => `<div class="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 py-1.5 border-b border-gray-50 last:border-0">
+    <div class="w-7 h-7 shrink-0 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs"><i class="fas fa-circle-info"></i></div>
+    <div class="flex-1 min-w-0 break-words"><span class="font-semibold text-gray-800">${esc(l.user)}</span> — ${esc(l.action)} <span class="text-gray-400">${esc(l.detail).slice(0,80)}</span></div>
+    <div class="text-xs text-gray-400 shrink-0">${new Date(l.timestamp).toLocaleString('id-ID')}</div>
+  </div>`).join('');
+}
+
+/* ================= STUDENTS ================= */
+let studentFilter = {search:'', prodi:'', angkatan:'', year:''};
+let studentPage = 1;
+const PER_PAGE = 20;
+
+function renderStudents() {
+  const filtered = app.students.filter(s => {
+    if (studentFilter.search) {
+      const q = studentFilter.search.toLowerCase();
+      if (!s.nim.toLowerCase().includes(q) && !(s.fullName||'').toLowerCase().includes(q)) return false;
+    }
+    if (studentFilter.prodi && s.prodi !== studentFilter.prodi) return false;
+    if (studentFilter.angkatan && s.angkatan !== studentFilter.angkatan) return false;
+    if (studentFilter.year && s.tahunLulus !== studentFilter.year) return false;
+    return true;
+  });
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  if (studentPage > totalPages) studentPage = totalPages;
+  const pageData = filtered.slice((studentPage-1)*PER_PAGE, studentPage*PER_PAGE);
+  const prodis = [...new Set(app.students.map(s => s.prodi).filter(Boolean))];
+  const angkatans = [...new Set(app.students.map(s => s.angkatan).filter(Boolean))].sort();
+  const years = [...new Set(app.students.map(s => s.tahunLulus).filter(Boolean))].sort();
+
+  return `
+    <div class="card mb-4">
+      <div class="flex flex-wrap gap-3 items-end">
+        <div class="flex-1 min-w-[200px]">
+          <label>Cari NIM / Nama</label>
+          <input class="input" id="std-search" value="${esc(studentFilter.search)}" placeholder="Cari...">
+        </div>
+        <div>
+          <label>Program Studi</label>
+          <select class="input" id="std-prodi"><option value="">Semua</option>${prodis.map(p => `<option ${studentFilter.prodi===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
+        </div>
+        <div>
+          <label>Angkatan</label>
+          <select class="input" id="std-angkatan"><option value="">Semua</option>${angkatans.map(p => `<option ${studentFilter.angkatan===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
+        </div>
+        <div>
+          <label>Tahun Lulus</label>
+          <select class="input" id="std-year"><option value="">Semua</option>${years.map(p => `<option ${studentFilter.year===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
+        </div>
+        <button class="btn btn-primary" onclick="openStudentModal()"><i class="fas fa-plus"></i> Tambah</button>
+        <button class="btn btn-secondary" onclick="exportStudentsExcel()"><i class="fas fa-file-excel"></i> Export</button>
+        <button class="btn btn-secondary" onclick="go('import_excel')"><i class="fas fa-file-import"></i> Import</button>
+      </div>
+    </div>
+    <div class="card overflow-hidden">
+      <div class="flex justify-between items-center mb-3">
+        <div class="text-sm text-gray-600">Menampilkan <b>${filtered.length}</b> mahasiswa</div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary btn-sm" onclick="selectAllStudents()"><i class="fas fa-check-double"></i> Pilih Semua</button>
+          <button class="btn btn-secondary btn-sm" onclick="clearSelection()">Bersihkan</button>
+          <span class="text-xs text-gray-500 py-1.5">${app.selectedStudents.size} terpilih</span>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr>
+            <th style="width:36px"><input type="checkbox" onchange="toggleSelectAll(this.checked)"></th>
+            <th>NIM</th><th>Nama</th><th>Prodi</th><th>Angkatan</th><th>Tahun Lulus</th><th>IPK</th><th>Status</th><th style="width:120px">Aksi</th>
+          </tr></thead>
+          <tbody>
+            ${pageData.map(s => `<tr>
+              <td><input type="checkbox" class="std-check" data-id="${s.id}" ${app.selectedStudents.has(s.id)?'checked':''} onchange="toggleSelect('${s.id}', this.checked)"></td>
+              <td class="font-mono text-xs">${esc(s.nim)}</td>
+              <td class="font-semibold">${esc(s.fullName)} ${s.isDemo?'<span class="badge badge-yellow ml-1">DEMO</span>':''}</td>
+              <td>${esc(s.prodi)}</td>
+              <td>${esc(s.angkatan)}</td>
+              <td>${esc(s.tahunLulus)}</td>
+              <td>${esc(s.ipk)}</td>
+              <td>${s.graduationStatus === 'Lulus' ? '<span class="badge badge-green">Lulus</span>' : '<span class="badge badge-gray">'+(s.graduationStatus||'-')+'</span>'}</td>
+              <td>
+                <button class="btn btn-secondary btn-sm" onclick="openStudentModal('${s.id}')" title="Edit"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-secondary btn-sm" onclick="viewStudent('${s.id}')" title="Detail"><i class="fas fa-eye"></i></button>
+                <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')" title="Hapus"><i class="fas fa-trash"></i></button>
+              </td>
+            </tr>`).join('') || '<tr><td colspan="9" class="text-center py-8 text-gray-400">Belum ada data mahasiswa</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+      <div class="flex justify-between items-center mt-3">
+        <div class="text-xs text-gray-500">Halaman ${studentPage} dari ${totalPages}</div>
+        <div class="flex gap-1">
+          <button class="btn btn-secondary btn-sm" ${studentPage<=1?'disabled':''} onclick="studentPage--;render()"><i class="fas fa-chevron-left"></i></button>
+          <button class="btn btn-secondary btn-sm" ${studentPage>=totalPages?'disabled':''} onclick="studentPage++;render()"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function bindStudentsPage() {
+  const s = document.getElementById('std-search');
+  if (s) s.oninput = (e) => { studentFilter.search = e.target.value; studentPage = 1; render(); };
+  const p = document.getElementById('std-prodi');
+  if (p) p.onchange = (e) => { studentFilter.prodi = e.target.value; studentPage = 1; render(); };
+  const a = document.getElementById('std-angkatan');
+  if (a) a.onchange = (e) => { studentFilter.angkatan = e.target.value; studentPage = 1; render(); };
+  const y = document.getElementById('std-year');
+  if (y) y.onchange = (e) => { studentFilter.year = e.target.value; studentPage = 1; render(); };
+}
+
+function toggleSelect(id, checked) {
+  if (checked) app.selectedStudents.add(id);
+  else app.selectedStudents.delete(id);
+  render();
+}
+function toggleSelectAll(checked) {
+  if (checked) app.students.forEach(s => app.selectedStudents.add(s.id));
+  else app.selectedStudents.clear();
+  render();
+}
+function selectAllStudents() { app.students.forEach(s => app.selectedStudents.add(s.id)); render(); }
+function clearSelection() { app.selectedStudents.clear(); render(); }
+
+function openStudentModal(id) {
+  const s = id ? app.students.find(x => x.id === id) : {};
+  const fields = [
+    ['nim','NIM','text'],['fullName','Nama Lengkap','text'],['birthPlace','Tempat Lahir','text'],['birthDate','Tanggal Lahir','date'],
+    ['gender','Jenis Kelamin','select:L/P'],['nationality','Kewarganegaraan','text'],['phone','No. Telepon','text'],['email','Email','text'],
+    ['address','Alamat','textarea'],['prodi','Program Studi','text'],['jenjang','Jenjang','select:Sarjana/Magister/Diploma'],
+    ['faculty','Fakultas','text'],['angkatan','Angkatan','text'],['tahunMasuk','Tahun Masuk','text'],['semesterMasuk','Semester Masuk','text'],
+    ['tahunLulus','Tahun Lulus','text'],['graduationDate','Tanggal Kelulusan','date'],['ipk','IPK','text'],
+    ['predikat','Predikat','text'],['gelar','Gelar','text'],['graduationStatus','Status Kelulusan','select:Lulus/Belum Lulus/Aktif'],
+    ['graduationDecree','Nomor Keputusan','text'],['nationalDiplomaNumber','Nomor Ijazah Nasional','text'],
+    ['internalDiplomaNumber','Nomor Ijazah Internal','text'],['skpiNumber','Nomor SKPI','text']
+  ];
+  const html = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal modal-lg">
+      <div class="p-5 border-b border-gray-200"><h3 class="font-bold text-gray-900">${id?'Edit':'Tambah'} Mahasiswa</h3></div>
+      <div class="p-5 max-h-[70vh] overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3">
+          ${fields.map(([k,l,t]) => {
+            let inp = '';
+            if (t === 'select:L/P') inp = `<select class="input" id="f-${k}"><option value="L" ${s[k]==='L'?'selected':''}>Laki-laki</option><option value="P" ${s[k]==='P'?'selected':''}>Perempuan</option></select>`;
+            else if (t.startsWith('select:')) inp = `<select class="input" id="f-${k}">${t.slice(7).split('/').map(o => `<option ${s[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
+            else if (t === 'textarea') inp = `<textarea class="input" id="f-${k}" rows="2">${esc(s[k]||'')}</textarea>`;
+            else inp = `<input class="input" id="f-${k}" type="${t}" value="${esc(s[k]||'')}">`;
+            return `<div class="${t==='textarea'?'col-span-2':''}"><label>${l}</label>${inp}</div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="p-4 border-t border-gray-200 flex justify-end gap-2">
+        <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary" id="save-student"><i class="fas fa-save"></i> Simpan</button>
+      </div>
+    </div>
+  </div>`;
+  openModal(html);
+  document.getElementById('save-student').onclick = async () => {
+    const data = { id: id || db.uid('stu'), createdAt: s.createdAt || new Date().toISOString() };
+    fields.forEach(([k]) => data[k] = document.getElementById('f-'+k).value);
+    if (!data.nim || !data.fullName) { toast('NIM dan Nama wajib diisi', 'error'); return; }
+    // duplicate NIM check
+    const dup = app.students.find(x => x.nim === data.nim && x.id !== data.id);
+    if (dup) { toast('NIM sudah digunakan', 'error'); return; }
+    await db.put('students', data);
+    await logAudit(id?'Edit Mahasiswa':'Tambah Mahasiswa', `${data.nim} - ${data.fullName}`);
+    closeModal();
+    app.students = await db.getAll('students');
+    toast('Data mahasiswa disimpan', 'success');
+    render();
+  };
+}
+
+function viewStudent(id) {
+  const s = app.students.find(x => x.id === id);
+  if (!s) return;
+  const html = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="p-5 border-b border-gray-200 flex justify-between items-center">
+        <h3 class="font-bold text-gray-900">Detail Mahasiswa</h3>
+        <button onclick="closeModal()" class="text-gray-400 hover:text-gray-700"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-5">
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          ${Object.entries(s).filter(([k]) => !['id','createdAt','photo','isDemo'].includes(k) && s[k]).map(([k,v]) => `<div><div class="text-xs text-gray-500">${k}</div><div class="font-semibold text-gray-900">${esc(v)}</div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+  openModal(html);
+}
+
+function deleteStudent(id) {
+  const s = app.students.find(x => x.id === id);
+  confirmDialog(`Hapus mahasiswa ${s.fullName} (${s.nim})?`, async () => {
+    await db.del('students', id);
+    await logAudit('Hapus Mahasiswa', `${s.nim} - ${s.fullName}`);
+    app.students = await db.getAll('students');
+    toast('Mahasiswa dihapus', 'success');
+    render();
+  });
+}
+
+function exportStudentsExcel() {
+  const data = app.students.map(s => ({
+    NIM: s.nim, 'Nama Lengkap': s.fullName, 'Tempat Lahir': s.birthPlace, 'Tanggal Lahir': s.birthDate,
+    'Jenis Kelamin': s.gender, 'Program Studi': s.prodi, Jenjang: s.jenjang, Angkatan: s.angkatan,
+    'Tahun Lulus': s.tahunLulus, 'Tanggal Kelulusan': s.graduationDate, IPK: s.ipk, Predikat: s.predikat,
+    Gelar: s.gelar, 'Nomor Ijazah Nasional': s.nationalDiplomaNumber, 'Nomor Ijazah Internal': s.internalDiplomaNumber,
+    'Nomor SKPI': s.skpiNumber, 'Status Kelulusan': s.graduationStatus
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Mahasiswa');
+  XLSX.writeFile(wb, 'mahasiswa.xlsx');
+  logAudit('Export Excel', `${data.length} mahasiswa`);
+}
+
+/* ================= PRODI ================= */
+function renderProdi() {
+  const prodis = {};
+  app.students.forEach(s => { if (s.prodi) prodis[s.prodi] = (prodis[s.prodi]||0)+1; });
+  return `<div class="card">
+    <h3 class="font-bold text-gray-900 mb-4 text-sm">Daftar Program Studi</h3>
+    <table>
+      <thead><tr><th>Program Studi</th><th>Jumlah Mahasiswa</th></tr></thead>
+      <tbody>${Object.entries(prodis).map(([p,c]) => `<tr><td class="font-semibold">${esc(p)}</td><td>${c}</td></tr>`).join('') || '<tr><td colspan="2" class="text-center text-gray-400 py-6">Belum ada data</td></tr>'}</tbody>
+    </table>
+  </div>`;
+}
+
+/* ================= GRADUATION ================= */
+function renderGraduation() {
+  const lulus = app.students.filter(s => s.graduationStatus === 'Lulus');
+  return `<div class="card">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-bold text-gray-900 text-sm">Data Kelulusan (${lulus.length} mahasiswa)</h3>
+      <button class="btn btn-secondary btn-sm" onclick="exportStudentsExcel()"><i class="fas fa-file-excel"></i> Export</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table>
+        <thead><tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>Tahun Lulus</th><th>Tanggal Kelulusan</th><th>IPK</th><th>Predikat</th><th>No. Keputusan</th></tr></thead>
+        <tbody>${lulus.slice(0,100).map(s => `<tr><td class="font-mono text-xs">${esc(s.nim)}</td><td>${esc(s.fullName)}</td><td>${esc(s.prodi)}</td><td>${esc(s.tahunLulus)}</td><td>${fmtDateShort(s.graduationDate)}</td><td>${esc(s.ipk)}</td><td>${esc(s.predikat)}</td><td class="font-mono text-xs">${esc(s.graduationDecree)}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center text-gray-400 py-6">Belum ada data</td></tr>'}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ================= LEADERS ================= */
+function renderLeaders() {
+  const s = app.settings;
+  return `<div class="card">
+    <h3 class="font-bold text-gray-900 mb-4 text-sm">Data Pimpinan & Penandatangan</h3>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div><label>Nama Pimpinan</label><input class="input" id="ld-name" value="${esc(s.leaderName||'')}"></div>
+      <div><label>Jabatan Pimpinan</label><input class="input" id="ld-title" value="${esc(s.leaderTitle||'')}"></div>
+      <div><label>Nama Penandatangan</label><input class="input" id="ld-signer" value="${esc(s.signerName||'')}"></div>
+      <div><label>Jabatan Penandatangan</label><input class="input" id="ld-signer-title" value="${esc(s.signerTitle||'')}"></div>
+      <div><label>NIDN / NIP</label><input class="input" id="ld-nidn" value="${esc(s.signerNidn||'')}"></div>
+    </div>
+    <div class="mt-4"><button class="btn btn-primary" onclick="saveLeaders()"><i class="fas fa-save"></i> Simpan</button></div>
+  </div>`;
+}
+
+async function saveLeaders() {
+  app.settings.leaderName = document.getElementById('ld-name').value;
+  app.settings.leaderTitle = document.getElementById('ld-title').value;
+  app.settings.signerName = document.getElementById('ld-signer').value;
+  app.settings.signerTitle = document.getElementById('ld-signer-title').value;
+  app.settings.signerNidn = document.getElementById('ld-nidn').value;
+  await db.put('settings', app.settings);
+  await logAudit('Edit Pimpinan', app.settings.leaderName);
+  toast('Data pimpinan disimpan', 'success');
+}
+
+/* ================= IMPORT EXCEL ================= */
+function renderImportExcel() {
+  return `<div class="card mb-4">
+    <h3 class="font-bold text-gray-900 mb-1 text-sm">Import Data Massal Excel</h3>
+    <p class="text-xs text-gray-500 mb-4">Unggah file XLSX, XLS, atau CSV. Sistem akan mendeteksi header dan memungkinkan pemetaan kolom.</p>
+    <div class="upload-box" onclick="document.getElementById('excel-file').click()">
+      <i class="fas fa-file-excel text-3xl text-green-600 mb-2"></i>
+      <div class="font-semibold text-gray-700">Klik untuk memilih file Excel</div>
+      <div class="text-xs text-gray-500 mt-1">Format: .xlsx, .xls, .csv (maks 10MB)</div>
+    </div>
+    <input type="file" id="excel-file" class="hidden" accept=".xlsx,.xls,.csv">
+    <div class="mt-4 flex gap-2">
+      <button class="btn btn-secondary btn-sm" onclick="downloadStudentTemplate()"><i class="fas fa-download"></i> Download Template Mahasiswa.xlsx</button>
+      <button class="btn btn-secondary btn-sm" onclick="downloadCompetencyTemplate()"><i class="fas fa-download"></i> Template Kompetensi SKPI.xlsx</button>
+      <button class="btn btn-secondary btn-sm" onclick="downloadDummyExcel()"><i class="fas fa-download"></i> Data Dummy.xlsx</button>
+    </div>
+  </div>
+  <div id="import-preview"></div>`;
+}
+
+function bindImportExcel() {
+  const f = document.getElementById('excel-file');
+  if (!f) return;
+  f.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 10*1024*1024) { toast('File terlalu besar (maks 10MB)', 'error'); return; }
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, {type:'array', cellDates:true});
+      app.importState.wb = wb;
+      app.importState.sheetNames = wb.SheetNames;
+      app.importState.currentSheet = wb.SheetNames[0];
+      parseExcelSheet();
+    } catch(err) { toast('Gagal membaca file: '+err.message, 'error'); }
+  };
+}
+
+function parseExcelSheet() {
+  const wb = app.importState.wb;
+  const ws = wb.Sheets[app.importState.currentSheet];
+  const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+  if (rows.length === 0) { toast('File kosong', 'error'); return; }
+  app.importState.headers = rows[0].map(h => String(h||'').trim());
+  app.importState.rows = rows.slice(1);
+  // Auto map
+  const targetFields = ['nim','fullName','birthPlace','birthDate','gender','nationality','phone','email','address','prodi','jenjang','faculty','angkatan','tahunMasuk','semesterMasuk','tahunLulus','graduationDate','ipk','predikat','gelar','graduationStatus','graduationDecree','nationalDiplomaNumber','internalDiplomaNumber','skpiNumber'];
+  const mapHints = {
+    'nim':'nim','nama':'fullName','nama mahasiswa':'fullName','nama lengkap':'fullName','full name':'fullName','nama_mahasiswa':'fullName',
+    'prodi':'prodi','program studi':'prodi','program_studi':'prodi',
+    'tempat lahir':'birthPlace','tempat_lahir':'birthPlace','birth place':'birthPlace',
+    'tanggal lahir':'birthDate','tanggal_lahir':'birthDate','tgl lahir':'birthDate','birth date':'birthDate',
+    'ipk':'ipk','gpa':'ipk',
+    'tanggal lulus':'graduationDate','tanggal_lulus':'graduationDate','tgl lulus':'graduationDate','tahun lulus':'tahunLulus','tahun_lulus':'tahunLulus',
+    'angkatan':'angkatan','jenjang':'jenjang','jenis kelamin':'gender','gender':'gender','jk':'gender',
+    'email':'email','no telepon':'phone','telepon':'phone','hp':'phone','alamat':'address',
+    'gelar':'gelar','predikat':'predikat','status':'graduationStatus',
+    'nomor ijazah nasional':'nationalDiplomaNumber','no ijazah nasional':'nationalDiplomaNumber',
+    'nomor ijazah internal':'internalDiplomaNumber','no ijazah internal':'internalDiplomaNumber',
+    'nomor skpi':'skpiNumber'
+  };
+  app.importState.mapping = {};
+  app.importState.headers.forEach((h, idx) => {
+    const key = h.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+    for (const [hint, field] of Object.entries(mapHints)) {
+      if (key === hint || key.includes(hint)) { app.importState.mapping[field] = idx; break; }
+    }
+  });
+  app.importState.headers.forEach((h, idx) => {
+    if (!Object.values(app.importState.mapping).includes(idx)) {
+      // no field
+    }
+  });
+  renderImportPreview();
+}
+
+function renderImportPreview() {
+  const el = document.getElementById('import-preview');
+  if (!el) return;
+  const st = app.importState;
+  const fields = [
+    ['nim','NIM *'],['fullName','Nama Lengkap *'],['birthPlace','Tempat Lahir'],['birthDate','Tanggal Lahir'],
+    ['gender','Jenis Kelamin'],['nationality','Kewarganegaraan'],['phone','No. Telepon'],['email','Email'],['address','Alamat'],
+    ['prodi','Program Studi'],['jenjang','Jenjang'],['faculty','Fakultas'],['angkatan','Angkatan'],['tahunMasuk','Tahun Masuk'],
+    ['semesterMasuk','Semester Masuk'],['tahunLulus','Tahun Lulus'],['graduationDate','Tanggal Kelulusan'],['ipk','IPK'],
+    ['predikat','Predikat'],['gelar','Gelar'],['graduationStatus','Status Kelulusan'],['graduationDecree','No. Keputusan'],
+    ['nationalDiplomaNumber','No. Ijazah Nasional'],['internalDiplomaNumber','No. Ijazah Internal'],['skpiNumber','No. SKPI']
+  ];
+  el.innerHTML = `
+    <div class="card mb-4">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-gray-900 text-sm">Pemetaan Kolom (Smart Column Mapping)</h3>
+        <div class="flex items-center gap-2">
+          <label class="text-xs text-gray-500">Worksheet:</label>
+          <select class="input" style="width:auto" id="import-sheet">${st.sheetNames.map(n => `<option ${st.currentSheet===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-3">
+        ${fields.map(([f,l]) => `<div><label>${l}</label><select class="input import-map" data-field="${f}">
+          <option value="-1">— Tidak dipetakan —</option>
+          ${st.headers.map((h, i) => `<option value="${i}" ${st.mapping[f]===i?'selected':''}>${esc(h || '(Kolom '+i+')')}</option>`).join('')}
+        </select></div>`).join('')}
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="btn btn-secondary" onclick="revalidateImport()"><i class="fas fa-check"></i> Validasi Data</button>
+        <button class="btn btn-primary" id="do-import-btn" onclick="executeImport()"><i class="fas fa-file-import"></i> Import Data Valid</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="font-bold text-gray-900 text-sm mb-3">Preview Data (${st.rows.length} baris)</h3>
+      <div class="overflow-x-auto max-h-96 overflow-y-auto">
+        <table>
+          <thead><tr><th>No</th>${st.headers.map(h => `<th>${esc(h || '(Kolom)')}</th>`).join('')}<th>Status</th></tr></thead>
+          <tbody id="import-preview-body"></tbody>
+        </table>
+      </div>
+      <div id="import-validation-summary" class="mt-3 text-sm"></div>
+    </div>
+  `;
+  document.querySelectorAll('.import-map').forEach(sel => {
+    sel.onchange = () => {
+      const f = sel.dataset.field;
+      const v = parseInt(sel.value);
+      if (v === -1) delete st.mapping[f];
+      else st.mapping[f] = v;
+      renderImportPreview();
+    };
+  });
+  document.getElementById('import-sheet').onchange = (e) => {
+    st.currentSheet = e.target.value;
+    parseExcelSheet();
+  };
+  revalidateImport();
+}
+
+function getMappedRow(row, mapping) {
+  const obj = {};
+  for (const [f, idx] of Object.entries(mapping)) obj[f] = row[idx];
+  return obj;
+}
+
+function validateImportRows() {
+  const st = app.importState;
+  const results = [];
+  const existingNims = new Set(app.students.map(s => s.nim));
+  const seenNims = new Set();
+  st.rows.forEach((row, i) => {
+    if (row.every(c => c === '' || c === null || c === undefined)) return; // skip empty
+    const data = getMappedRow(row, st.mapping);
+    const errors = [];
+    if (!data.nim) errors.push('NIM kosong');
+    else if (existingNims.has(String(data.nim))) errors.push('NIM sudah ada di database');
+    else if (seenNims.has(String(data.nim))) errors.push('NIM duplikat dalam file');
+    if (String(data.nim||'')) seenNims.add(String(data.nim));
+    if (!data.fullName) errors.push('Nama kosong');
+    if (data.ipk && (isNaN(parseFloat(data.ipk)) || parseFloat(data.ipk) < 0 || parseFloat(data.ipk) > 4)) errors.push('IPK tidak valid');
+    results.push({rowIndex: i+1, data, errors, valid: errors.length === 0});
+  });
+  st.validation = results;
+  return results;
+}
+
+function revalidateImport() {
+  const results = validateImportRows();
+  const body = document.getElementById('import-preview-body');
+  const summary = document.getElementById('import-validation-summary');
+  if (!body) return;
+  const st = app.importState;
+  body.innerHTML = results.slice(0, 50).map(r => `<tr>
+    <td class="text-xs text-gray-500">${r.rowIndex}</td>
+    ${st.headers.map((_, i) => `<td class="text-xs">${esc(String(r.data[Object.keys(st.mapping).find(k => st.mapping[k]===i)] ?? (st.rows[r.rowIndex-1]?.[i] || '')))}</td>`).join('')}
+    <td>${r.valid ? '<span class="badge badge-green">Valid</span>' : '<span class="badge badge-red" title="'+esc(r.errors.join('; '))+'">'+r.errors[0]+'</span>'}</td>
+  </tr>`).join('') + (results.length > 50 ? `<tr><td colspan="${st.headers.length+2}" class="text-center text-gray-400 text-xs py-2">... dan ${results.length-50} baris lainnya</td></tr>` : '');
+  const validCount = results.filter(r => r.valid).length;
+  const invalidCount = results.length - validCount;
+  summary.innerHTML = `<div class="flex gap-4">
+    <span class="text-green-600"><i class="fas fa-check-circle"></i> ${validCount} baris valid</span>
+    <span class="text-red-600"><i class="fas fa-times-circle"></i> ${invalidCount} baris bermasalah</span>
+  </div>`;
+}
+
+async function executeImport() {
+  const results = validateImportRows();
+  const valid = results.filter(r => r.valid);
+  if (valid.length === 0) { toast('Tidak ada data valid untuk diimport', 'error'); return; }
+  confirmDialog(`Import ${valid.length} data mahasiswa valid?`, async () => {
+    for (const r of valid) {
+      const d = r.data;
+      const student = {
+        id: db.uid('stu'),
+        nim: String(d.nim || ''),
+        fullName: String(d.fullName || ''),
+        birthPlace: String(d.birthPlace || ''),
+        birthDate: d.birthDate instanceof Date ? d.birthDate.toISOString().slice(0,10) : String(d.birthDate || ''),
+        gender: String(d.gender || ''),
+        nationality: String(d.nationality || 'Indonesia'),
+        phone: String(d.phone || ''),
+        email: String(d.email || ''),
+        address: String(d.address || ''),
+        prodi: String(d.prodi || ''),
+        jenjang: String(d.jenjang || ''),
+        faculty: String(d.faculty || ''),
+        angkatan: String(d.angkatan || ''),
+        tahunMasuk: String(d.tahunMasuk || ''),
+        semesterMasuk: String(d.semesterMasuk || '1'),
+        tahunLulus: String(d.tahunLulus || ''),
+        graduationDate: d.graduationDate instanceof Date ? d.graduationDate.toISOString().slice(0,10) : String(d.graduationDate || ''),
+        ipk: String(d.ipk || ''),
+        predikat: String(d.predikat || ''),
+        gelar: String(d.gelar || ''),
+        graduationStatus: String(d.graduationStatus || 'Lulus'),
+        graduationDecree: String(d.graduationDecree || ''),
+        nationalDiplomaNumber: String(d.nationalDiplomaNumber || ''),
+        internalDiplomaNumber: String(d.internalDiplomaNumber || ''),
+        skpiNumber: String(d.skpiNumber || ''),
+        photo: '',
+        createdAt: new Date().toISOString()
+      };
+      await db.put('students', student);
+    }
+    await logAudit('Import Excel', `${valid.length} mahasiswa diimport`);
+    app.students = await db.getAll('students');
+    toast(`${valid.length} mahasiswa berhasil diimport`, 'success');
+    app.page = 'students';
+    render();
+  });
+}
+
+function downloadStudentTemplate() {
+  const headers = ['NIM','Nama Lengkap','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Kewarganegaraan','No Telepon','Email','Alamat','Program Studi','Jenjang','Fakultas','Angkatan','Tahun Masuk','Semester Masuk','Tahun Lulus','Tanggal Kelulusan','IPK','Predikat','Gelar','Status Kelulusan','No Keputusan','No Ijazah Nasional','No Ijazah Internal','No SKPI'];
+  const sample = ['20240001','Contoh Mahasiswa','Jakarta','2000-01-15','L','Indonesia','081234567890','contoh@email.com','Jl. Contoh No. 1','Teknik Informatika','Sarjana','Fakultas Teknik','2020','2020','1','2024','2024-08-15','3.75','Cum Laude','S.Kom.','Lulus','SK/2024/UCN/0001','','UCN/IJZ/2024/0001','UCN/SKPI/2024/0001'];
+  const ws = XLSX.utils.aoa_to_sheet([headers, sample]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Template Mahasiswa');
+  XLSX.writeFile(wb, 'Template_Import_Mahasiswa.xlsx');
+}
+
+function downloadCompetencyTemplate() {
+  const headers = ['NIM','Kategori','Isi Kompetensi'];
+  const sample = ['20240001','Kompetensi Utama','Mampu merancang sistem informasi'];
+  const ws = XLSX.utils.aoa_to_sheet([headers, sample]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Template Kompetensi');
+  XLSX.writeFile(wb, 'Template_Kompetensi_SKPI.xlsx');
+}
+
+function downloadDummyExcel() {
+  const data = app.students.map(s => ({
+    NIM: s.nim, 'Nama Lengkap': s.fullName, Prodi: s.prodi, Angkatan: s.angkatan,
+    'Tahun Lulus': s.tahunLulus, IPK: s.ipk, Predikat: s.predikat, Gelar: s.gelar,
+    'Status Kelulusan': s.graduationStatus
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Data Dummy');
+  XLSX.writeFile(wb, 'Data_Dummy_Mahasiswa.xlsx');
+}
+
+/* ================= IMPORT PDF ================= */
+function renderImportPDF() {
+  return `<div class="card mb-4">
+    <h3 class="font-bold text-gray-900 mb-1 text-sm">Import Dokumen PDF</h3>
+    <p class="text-xs text-gray-500 mb-4">Unggah PDF untuk diekstrak teksnya (jika memiliki text layer). Untuk PDF hasil scan diperlukan OCR tambahan (tidak tersedia di versi lokal ini). Dokumen akan disimpan sebagai arsip.</p>
+    <div class="upload-box" onclick="document.getElementById('pdf-file').click()">
+      <i class="fas fa-file-pdf text-3xl text-red-500 mb-2"></i>
+      <div class="font-semibold text-gray-700">Klik untuk memilih file PDF</div>
+      <div class="text-xs text-gray-500 mt-1">Maks 20MB</div>
+    </div>
+    <input type="file" id="pdf-file" class="hidden" accept=".pdf">
+    <div class="mt-4">
+      <label>Hubungkan dengan Mahasiswa (opsional)</label>
+      <select class="input" id="pdf-student"><option value="">— Tidak terkait —</option>${app.students.map(s => `<option value="${s.id}">${esc(s.nim)} — ${esc(s.fullName)}</option>`).join('')}</select>
+    </div>
+  </div>
+  <div id="pdf-preview"></div>`;
+}
+
+function bindImportPDF() {
+  const f = document.getElementById('pdf-file');
+  if (!f) return;
+  f.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 20*1024*1024) { toast('File terlalu besar (maks 20MB)', 'error'); return; }
+    try {
+      const buf = await file.arrayBuffer();
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+        let text = '';
+        for (let i = 1; i <= Math.min(pdf.numPages, 5); i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          text += content.items.map(it => it.str).join(' ') + '\n';
+        }
+        const preview = document.getElementById('pdf-preview');
+        const base64 = await fileToBase64(file);
+        preview.innerHTML = `<div class="card">
+          <h3 class="font-bold text-gray-900 text-sm mb-3">Preview & Ekstraksi Teks</h3>
+          <div class="text-xs text-gray-500 mb-2">Jumlah halaman: ${pdf.numPages}</div>
+          <div class="bg-gray-50 p-3 rounded text-xs font-mono max-h-48 overflow-y-auto mb-3">${esc(text.slice(0,2000)) || '(Tidak ada text layer — PDF hasil scan memerlukan OCR)'}</div>
+          <div class="flex gap-2">
+            <button class="btn btn-primary" onclick="savePDFArchive('${file.name.replace(/'/g,"\\'")}', ${JSON.stringify(base64).replace(/'/g,"\\'")})"><i class="fas fa-save"></i> Simpan ke Arsip</button>
+          </div>
+        </div>`;
+        app.importState.pdfData = {name: file.name, base64, text, numPages: pdf.numPages};
+      } else {
+        toast('PDF.js tidak tersedia', 'error');
+      }
+    } catch(err) { toast('Gagal membaca PDF: '+err.message, 'error'); }
+  };
+}
+
+async function savePDFArchive(name, base64) {
+  const sid = document.getElementById('pdf-student')?.value || '';
+  const student = sid ? app.students.find(s => s.id === sid) : null;
+  await db.put('archives', {
+    id: db.uid('arc'),
+    type: 'dokumen_pendukung',
+    name: name,
+    studentId: sid,
+    studentName: student?.fullName || '',
+    nim: student?.nim || '',
+    fileData: base64,
+    mimeType: 'application/pdf',
+    textContent: app.importState.pdfData?.text || '',
+    status: 'signed',
+    uploadedAt: new Date().toISOString(),
+    uploadedBy: app.user.username
+  });
+  await logAudit('Import PDF', name);
+  toast('PDF disimpan ke arsip', 'success');
+  app.archives = await db.getAll('archives');
+  render();
+}
+
+/* ================= IMPORT WORD ================= */
+function renderImportWord() {
+  return `<div class="card mb-4">
+    <h3 class="font-bold text-gray-900 mb-1 text-sm">Import Dokumen Word (DOCX)</h3>
+    <p class="text-xs text-gray-500 mb-4">Unggah DOCX untuk membaca teks dan tabel. Hasil ekstraksi ditampilkan dan dapat disimpan sebagai draft/arsip.</p>
+    <div class="upload-box" onclick="document.getElementById('docx-file').click()">
+      <i class="fas fa-file-word text-3xl text-blue-600 mb-2"></i>
+      <div class="font-semibold text-gray-700">Klik untuk memilih file DOCX</div>
+      <div class="text-xs text-gray-500 mt-1">Maks 20MB</div>
+    </div>
+    <input type="file" id="docx-file" class="hidden" accept=".docx">
+  </div>
+  <div id="docx-preview"></div>`;
+}
+
+function bindImportWord() {
+  const f = document.getElementById('docx-file');
+  if (!f) return;
+  f.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 20*1024*1024) { toast('File terlalu besar', 'error'); return; }
+    try {
+      const buf = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({arrayBuffer: buf});
+      const preview = document.getElementById('docx-preview');
+      preview.innerHTML = `<div class="card">
+        <h3 class="font-bold text-gray-900 text-sm mb-3">Hasil Ekstraksi Teks</h3>
+        <div class="bg-gray-50 p-3 rounded text-xs font-mono max-h-64 overflow-y-auto mb-3 whitespace-pre-wrap">${esc(result.value || '(Kosong)')}</div>
+        <button class="btn btn-primary" onclick="saveDocxArchive('${file.name.replace(/'/g,"\\'")}', ${JSON.stringify(result.value || '').replace(/'/g,"\\'")})"><i class="fas fa-save"></i> Simpan ke Arsip</button>
+      </div>`;
+      app.importState.docxData = {name: file.name, text: result.value};
+    } catch(err) { toast('Gagal membaca DOCX: '+err.message, 'error'); }
+  };
+}
+
+async function saveDocxArchive(name, text) {
+  await db.put('archives', {
+    id: db.uid('arc'),
+    type: 'dokumen_pendukung',
+    name,
+    textContent: text,
+    status: 'signed',
+    uploadedAt: new Date().toISOString(),
+    uploadedBy: app.user.username
+  });
+  await logAudit('Import Word', name);
+  toast('Dokumen Word disimpan ke arsip', 'success');
+  app.archives = await db.getAll('archives');
+  render();
+}
+
+function renderImportHistory() {
+  const logs = app.archives.filter(a => a.type === 'dokumen_pendukung' || a.uploadedAt).sort((a,b) => (b.uploadedAt||'').localeCompare(a.uploadedAt||'')).slice(0, 50);
+  return `<div class="card">
+    <h3 class="font-bold text-gray-900 mb-4 text-sm">Riwayat Import Dokumen</h3>
+    <table>
+      <thead><tr><th>Waktu</th><th>Nama Dokumen</th><th>Tipe</th><th>Mahasiswa</th><th>Oleh</th></tr></thead>
+      <tbody>${logs.map(a => `<tr><td class="text-xs">${a.uploadedAt?new Date(a.uploadedAt).toLocaleString('id-ID'):'-'}</td><td>${esc(a.name||'-')}</td><td>${esc(a.type)}</td><td>${esc(a.studentName||'-')}</td><td>${esc(a.uploadedBy||'-')}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-gray-400 py-6">Belum ada riwayat import</td></tr>'}</tbody>
+    </table>
+  </div>`;
+}
+
+/* ================= NOMOR IJAZAH ================= */
+function renderIjazahNumbers() {
+  const students = app.students;
+  const noNational = students.filter(s => !s.nationalDiplomaNumber).length;
+  const noInternal = students.filter(s => !s.internalDiplomaNumber).length;
+  return `<div class="grid grid-cols-3 gap-4 mb-4">
+    <div class="stat-card"><div><div class="text-xs text-gray-500">Mahasiswa</div><div class="text-2xl font-bold">${students.length}</div></div><div class="stat-icon bg-blue-50 text-blue-600"><i class="fas fa-users"></i></div></div>
+    <div class="stat-card"><div><div class="text-xs text-gray-500">Belum ada No. Ijazah Nasional</div><div class="text-2xl font-bold">${noNational}</div></div><div class="stat-icon bg-amber-50 text-amber-600"><i class="fas fa-hashtag"></i></div></div>
+    <div class="stat-card"><div><div class="text-xs text-gray-500">Belum ada No. Ijazah Internal</div><div class="text-2xl font-bold">${noInternal}</div></div><div class="stat-icon bg-red-50 text-red-600"><i class="fas fa-hashtag"></i></div></div>
+  </div>
+  <div class="card mb-4">
+    <div class="flex flex-wrap gap-2 items-end">
+      <div class="flex-1 min-w-[200px]"><label>Cari Mahasiswa</label><input class="input" id="num-search" placeholder="NIM / Nama"></div>
+      <button class="btn btn-secondary" onclick="downloadNumberTemplate()"><i class="fas fa-download"></i> Template Nomor.xlsx</button>
+    </div>
+  </div>
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table>
+        <thead><tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>No. Ijazah Nasional</th><th>No. Ijazah Internal</th><th>No. SKPI</th><th>Aksi</th></tr></thead>
+        <tbody id="num-table-body">${students.slice(0,50).map(s => `<tr>
+          <td class="font-mono text-xs">${esc(s.nim)}</td><td>${esc(s.fullName)}</td><td>${esc(s.prodi)}</td>
+          <td><input class="input text-xs" style="padding:4px 6px" value="${esc(s.nationalDiplomaNumber||'')}" data-id="${s.id}" data-field="nationalDiplomaNumber" onchange="updateNumber(this)"></td>
+          <td><input class="input text-xs" style="padding:4px 6px" value="${esc(s.internalDiplomaNumber||'')}" data-id="${s.id}" data-field="internalDiplomaNumber" onchange="updateNumber(this)"></td>
+          <td><input class="input text-xs" style="padding:4px 6px" value="${esc(s.skpiNumber||'')}" data-id="${s.id}" data-field="skpiNumber" onchange="updateNumber(this)"></td>
+          <td class="text-xs text-gray-400">auto-save</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="mt-3 text-xs text-gray-500">Catatan: Nomor Ijazah Nasional harus berasal dari proses resmi PISN/Kementerian. Aplikasi hanya menyimpan dan mengelola.</div>`;
+}
+
+function bindIjazahNumbers() {
+  const s = document.getElementById('num-search');
+  if (s) s.oninput = (e) => {
+    const q = e.target.value.toLowerCase();
+    const body = document.getElementById('num-table-body');
+    if (!body) return;
+    const rows = app.students.filter(x => x.nim.toLowerCase().includes(q) || (x.fullName||'').toLowerCase().includes(q)).slice(0,50);
+    body.innerHTML = rows.map(s => `<tr>
+      <td class="font-mono text-xs">${esc(s.nim)}</td><td>${esc(s.fullName)}</td><td>${esc(s.prodi)}</td>
+      <td><input class="input text-xs" style="padding:4px 6px" value="${esc(s.nationalDiplomaNumber||'')}" data-id="${s.id}" data-field="nationalDiplomaNumber" onchange="updateNumber(this)"></td>
+      <td><input class="input text-xs" style="padding:4px 6px" value="${esc(s.internalDiplomaNumber||'')}" data-id="${s.id}" data-field="internalDiplomaNumber" onchange="updateNumber(this)"></td>
+      <td><input class="input text-xs" style="padding:4px 6px" value="${esc(s.skpiNumber||'')}" data-id="${s.id}" data-field="skpiNumber" onchange="updateNumber(this)"></td>
+      <td class="text-xs text-gray-400">auto-save</td>
+    </tr>`).join('');
+  };
+}
+
+async function updateNumber(inp) {
+  const id = inp.dataset.id;
+  const field = inp.dataset.field;
+  const s = app.students.find(x => x.id === id);
+  if (!s) return;
+  const val = inp.value.trim();
+  // duplicate check for national
+  if (field === 'nationalDiplomaNumber' && val) {
+    const dup = app.students.find(x => x.nationalDiplomaNumber === val && x.id !== id);
+    if (dup) { toast('Nomor Ijazah Nasional sudah digunakan', 'error'); inp.value = s[field] || ''; return; }
+  }
+  s[field] = val;
+  await db.put('students', s);
+  await logAudit('Update Nomor', `${s.nim} ${field}=${val}`);
+  toast('Nomor diperbarui', 'success');
+}
+
+function downloadNumberTemplate() {
+  const data = app.students.slice(0,10).map(s => ({NIM:s.nim,'Nama Lengkap':s.fullName,'No Ijazah Nasional':'','No Ijazah Internal':s.internalDiplomaNumber||'','No SKPI':s.skpiNumber||''}));
+  const ws = XLSX.utils.json_to_sheet(data.length ? data : [{NIM:'', 'Nama Lengkap':'', 'No Ijazah Nasional':'', 'No Ijazah Internal':'', 'No SKPI':''}]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Nomor Ijazah');
+  XLSX.writeFile(wb, 'Template_Nomor_Ijazah.xlsx');
+}
+
+/* ================= SKPI ================= */
+function renderSkpiCompetencies() {
+  return `<div class="card mb-4">
+    <div class="flex flex-wrap gap-2 items-end">
+      <div class="flex-1 min-w-[200px]"><label>Pilih Mahasiswa</label><select class="input" id="skpi-student">${app.students.map(s => `<option value="${s.id}">${esc(s.nim)} — ${esc(s.fullName)}</option>`).join('')}</select></div>
+      <button class="btn btn-primary" onclick="openCompetencyModal()"><i class="fas fa-plus"></i> Tambah Kompetensi</button>
+      <button class="btn btn-secondary" onclick="downloadCompetencyTemplate()"><i class="fas fa-download"></i> Template Excel</button>
+    </div>
+  </div>
+  <div class="card" id="competency-list"></div>`;
+}
+
+function bindSkpiCompetencies() {
+  const sel = document.getElementById('skpi-student');
+  if (sel) sel.onchange = loadCompetencies;
+  loadCompetencies();
+}
+
+async function loadCompetencies() {
+  const sid = document.getElementById('skpi-student')?.value;
+  const list = document.getElementById('competency-list');
+  if (!list) return;
+  const all = await db.getAll('skpi_competencies');
+  const items = all.filter(c => c.studentId === sid);
+  list.innerHTML = `<h3 class="font-bold text-gray-900 mb-3 text-sm">Kompetensi (${items.length})</h3>
+    ${items.map(c => `<div class="p-3 bg-gray-50 rounded mb-2 flex justify-between items-start">
+      <div><div class="text-xs font-semibold text-blue-700">${esc(c.category)}</div><div class="text-sm text-gray-800 mt-1">${esc(c.content)}</div></div>
+      <button class="btn btn-danger btn-sm" onclick="deleteCompetency('${c.id}')"><i class="fas fa-trash"></i></button>
+    </div>`).join('') || '<div class="text-sm text-gray-400">Belum ada kompetensi</div>'}`;
+}
+
+function openCompetencyModal() {
+  const sid = document.getElementById('skpi-student')?.value;
+  if (!sid) { toast('Pilih mahasiswa dulu', 'error'); return; }
+  openModal(`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="p-5 border-b border-gray-200"><h3 class="font-bold">Tambah Kompetensi</h3></div>
+      <div class="p-5 space-y-3">
+        <div><label>Kategori</label><select class="input" id="cmp-cat">
+          <option>Kompetensi Utama</option><option>Kompetensi Khusus</option><option>Pengetahuan</option><option>Keterampilan Umum</option><option>Keterampilan Khusus</option><option>Sikap</option>
+        </select></div>
+        <div><label>Isi Kompetensi</label><textarea class="input" id="cmp-content" rows="3"></textarea></div>
+      </div>
+      <div class="p-4 border-t flex justify-end gap-2">
+        <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary" id="save-cmp">Simpan</button>
+      </div>
+    </div>
+  </div>`);
+  document.getElementById('save-cmp').onclick = async () => {
+    const content = document.getElementById('cmp-content').value.trim();
+    if (!content) { toast('Isi kompetensi wajib', 'error'); return; }
+    await db.put('skpi_competencies', {
+      id: db.uid('cmp'), studentId: sid, category: document.getElementById('cmp-cat').value,
+      content, createdAt: new Date().toISOString()
+    });
+    await logAudit('Tambah Kompetensi', content.slice(0,50));
+    closeModal();
+    toast('Kompetensi ditambahkan', 'success');
+    loadCompetencies();
+  };
+}
+
+function deleteCompetency(id) {
+  confirmDialog('Hapus kompetensi ini?', async () => {
+    await db.del('skpi_competencies', id);
+    toast('Kompetensi dihapus', 'success');
+    loadCompetencies();
+  });
+}
+
+function renderSkpiActivities() {
+  return `<div class="card mb-4">
+    <div class="flex flex-wrap gap-2 items-end">
+      <div class="flex-1 min-w-[200px]"><label>Pilih Mahasiswa</label><select class="input" id="act-student">${app.students.map(s => `<option value="${s.id}">${esc(s.nim)} — ${esc(s.fullName)}</option>`).join('')}</select></div>
+      <button class="btn btn-primary" onclick="openActivityModal()"><i class="fas fa-plus"></i> Tambah Aktivitas</button>
+    </div>
+  </div>
+  <div class="card" id="activity-list"></div>`;
+}
+
+function bindSkpiActivities() {
+  const sel = document.getElementById('act-student');
+  if (sel) sel.onchange = loadActivities;
+  loadActivities();
+}
+
+async function loadActivities() {
+  const sid = document.getElementById('act-student')?.value;
+  const list = document.getElementById('activity-list');
+  if (!list) return;
+  const all = await db.getAll('skpi_activities');
+  const items = all.filter(a => a.studentId === sid);
+  list.innerHTML = `<h3 class="font-bold text-gray-900 mb-3 text-sm">Aktivitas (${items.length})</h3>
+    ${items.map(a => `<div class="p-3 bg-gray-50 rounded mb-2 flex justify-between items-start">
+      <div>
+        <div class="text-sm font-semibold text-gray-800">${esc(a.name)}</div>
+        <div class="text-xs text-gray-600 mt-1">${esc(a.organizer||'')} • ${fmtDateShort(a.date)} • ${esc(a.level||'')} ${a.position?'• '+esc(a.position):''}</div>
+        ${a.description?`<div class="text-xs text-gray-500 mt-1">${esc(a.description)}</div>`:''}
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteActivity('${a.id}')"><i class="fas fa-trash"></i></button>
+    </div>`).join('') || '<div class="text-sm text-gray-400">Belum ada aktivitas</div>'}`;
+}
+
+function openActivityModal() {
+  const sid = document.getElementById('act-student')?.value;
+  if (!sid) { toast('Pilih mahasiswa dulu', 'error'); return; }
+  openModal(`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal modal-lg">
+      <div class="p-5 border-b"><h3 class="font-bold">Tambah Aktivitas</h3></div>
+      <div class="p-5 grid grid-cols-2 gap-3">
+        <div class="col-span-2"><label>Nama Kegiatan</label><input class="input" id="act-name"></div>
+        <div><label>Penyelenggara</label><input class="input" id="act-org"></div>
+        <div><label>Tanggal</label><input class="input" type="date" id="act-date"></div>
+        <div><label>Tingkat</label><select class="input" id="act-level"><option>Lokal</option><option>Nasional</option><option>Internasional</option></select></div>
+        <div><label>Jabatan/Posisi</label><input class="input" id="act-pos"></div>
+        <div><label>Jenis</label><select class="input" id="act-type">
+          <option>Sertifikat Kompetensi</option><option>Sertifikat Pelatihan</option><option>Seminar</option><option>Workshop</option><option>Magang</option><option>Praktik Kerja</option><option>Organisasi</option><option>Prestasi Akademik</option><option>Prestasi Nonakademik</option><option>Pengabdian Masyarakat</option><option>Penelitian</option><option>Lainnya</option>
+        </select></div>
+        <div><label>Nomor Sertifikat</label><input class="input" id="act-cert"></div>
+        <div class="col-span-2"><label>Deskripsi</label><textarea class="input" id="act-desc" rows="2"></textarea></div>
+      </div>
+      <div class="p-4 border-t flex justify-end gap-2">
+        <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary" id="save-act">Simpan</button>
+      </div>
+    </div>
+  </div>`);
+  document.getElementById('save-act').onclick = async () => {
+    const name = document.getElementById('act-name').value.trim();
+    if (!name) { toast('Nama kegiatan wajib', 'error'); return; }
+    await db.put('skpi_activities', {
+      id: db.uid('act'), studentId: sid, name,
+      organizer: document.getElementById('act-org').value,
+      date: document.getElementById('act-date').value,
+      level: document.getElementById('act-level').value,
+      position: document.getElementById('act-pos').value,
+      type: document.getElementById('act-type').value,
+      certNumber: document.getElementById('act-cert').value,
+      description: document.getElementById('act-desc').value,
+      createdAt: new Date().toISOString()
+    });
+    await logAudit('Tambah Aktivitas', name.slice(0,50));
+    closeModal();
+    toast('Aktivitas ditambahkan', 'success');
+    loadActivities();
+  };
+}
+
+function deleteActivity(id) {
+  confirmDialog('Hapus aktivitas ini?', async () => {
+    await db.del('skpi_activities', id);
+    toast('Aktivitas dihapus', 'success');
+    loadActivities();
+  });
+}
+
+/* ================= TEMPLATE EDITOR ================= */
+function renderTemplateEditor(type) {
+  const tpls = app.templates.filter(t => t.type === type);
+  if (tpls.length === 0) {
+    return `<div class="card text-center py-12">
+      <i class="fas fa-palette text-4xl text-gray-300 mb-3"></i>
+      <div class="text-gray-500 mb-4">Belum ada template ${type}</div>
+      <button class="btn btn-primary" onclick="createNewTemplate('${type}')"><i class="fas fa-plus"></i> Buat Template Baru</button>
+    </div>`;
+  }
+  if (!app.currentTemplate || app.currentTemplate.type !== type || !tpls.find(t => t.id === app.currentTemplate.id)) {
+    app.currentTemplate = JSON.parse(JSON.stringify(tpls[0]));
+  }
+  const tpl = app.currentTemplate;
+  const zoom = app.editorState.zoom || 0.5;
+  const zoomBtn = (z) => `<button class="tpl-zoom-btn ${zoom===z?'active':''}" onclick="setTplZoom(${z})">${Math.round(z*100)}%</button>`;
+  return `
+    <div class="card mb-4">
+      <div class="flex flex-wrap gap-2 items-end">
+        <div class="flex-1 min-w-[160px]"><label>Nama Template</label><input class="input" id="tpl-name" value="${esc(tpl.name)}" onchange="updateTplName(this.value)"></div>
+        <div><label>Pilih Template</label><select class="input" id="tpl-select">${tpls.map(t => `<option value="${t.id}" ${t.id===tpl.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
+        <button class="btn btn-secondary" onclick="createNewTemplate('${type}')"><i class="fas fa-plus"></i> Baru</button>
+        <button class="btn btn-secondary" onclick="duplicateTemplate()"><i class="fas fa-copy"></i> Duplikat</button>
+        <button class="btn btn-secondary" onclick="resetTemplate()"><i class="fas fa-rotate"></i> Reset</button>
+        <button class="btn btn-secondary" onclick="exportTemplate()"><i class="fas fa-download"></i> Export</button>
+        <button class="btn btn-primary" onclick="saveTemplate()"><i class="fas fa-save"></i> Simpan</button>
+        <button class="btn btn-success" onclick="previewTemplate()"><i class="fas fa-eye"></i> Preview</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-12 gap-4">
+      <div class="col-span-12 lg:col-span-3 min-w-0">
+        <div class="card mb-3">
+          <h3 class="font-bold text-gray-900 text-xs mb-2">Tambah Elemen</h3>
+          <div class="grid grid-cols-2 gap-1">
+            <button class="btn btn-secondary btn-sm justify-center" onclick="addTemplateElement('text')"><i class="fas fa-font"></i> Teks</button>
+            <button class="btn btn-secondary btn-sm justify-center" onclick="addTemplateElement('logo')"><i class="fas fa-image"></i> Logo</button>
+            <button class="btn btn-secondary btn-sm justify-center" onclick="addTemplateElement('signature')"><i class="fas fa-signature"></i> Tanda Tangan</button>
+            <button class="btn btn-secondary btn-sm justify-center" onclick="addTemplateElement('stamp')"><i class="fas fa-stamp"></i> Stempel</button>
+            <button class="btn btn-secondary btn-sm justify-center" onclick="addTemplateElement('qr')"><i class="fas fa-qrcode"></i> QR Code</button>
+          </div>
+        </div>
+        <div class="card" id="tpl-props">
+          <h3 class="font-bold text-gray-900 text-xs mb-2">Properti Elemen</h3>
+          <div class="text-xs text-gray-400">Pilih elemen di kanvas</div>
+        </div>
+        <div class="card mt-3">
+          <h3 class="font-bold text-gray-900 text-xs mb-2">Halaman</h3>
+          <div class="space-y-2">
+            <div><label>Lebar (mm)</label><input class="input" type="number" id="tpl-w" value="${tpl.paper.width}" onchange="updatePaper()"></div>
+            <div><label>Tinggi (mm)</label><input class="input" type="number" id="tpl-h" value="${tpl.paper.height}" onchange="updatePaper()"></div>
+            <div><label>Background</label><input class="input" type="color" id="tpl-bg" value="${tpl.background||'#ffffff'}" onchange="updateBg()"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-span-12 lg:col-span-9 min-w-0">
+        <div class="tpl-zoom-bar"><span class="tpl-zoom-label"><i class="fas fa-magnifying-glass"></i> Zoom Preview:</span>${[0.2,0.3,0.5,0.8,1].map(zoomBtn).join('')}<span class="text-xs text-gray-400 ml-1">Preview diperkecil tanpa mengubah ukuran cetak</span></div>
+        <div class="overflow-auto bg-gray-100 p-4 rounded" style="max-height:75vh">
+          <div id="tpl-canvas-wrap" class="tpl-canvas-wrap" style="width:${(tpl.paper.width*zoom).toFixed(2)}mm;height:${(tpl.paper.height*zoom).toFixed(2)}mm;">
+            <div id="tpl-canvas" class="template-canvas" style="width:${tpl.paper.width}mm;height:${tpl.paper.height}mm;background:${tpl.background||'#fff'};transform:scale(${zoom});transform-origin:top left;">
+              ${tpl.elements.map(el => renderEditorElement(el)).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderEditorElement(el) {
+  const selected = app.editorState.selectedEl === el.id;
+  let inner = '';
+  if (el.type === 'text') {
+    const st = el.style || {};
+    inner = `<div style="font-family:${st.fontFamily||'Times New Roman'};font-size:${st.fontSize||14}pt;font-weight:${st.fontWeight||'normal'};font-style:${st.fontStyle||'normal'};color:${st.color||'#000'};text-align:${st.textAlign||'left'};line-height:${st.lineHeight||1.3};white-space:pre-wrap;overflow:hidden;width:100%;height:100%;">${esc(el.content||'')}</div>`;
+  } else if (el.type === 'logo') {
+    inner = app.settings.logo ? `<img src="${app.settings.logo}" style="width:100%;height:100%;object-fit:contain;">` : `<div class="flex items-center justify-center w-full h-full bg-gray-100 text-gray-400 text-xs">LOGO</div>`;
+  } else if (el.type === 'signature') {
+    inner = app.settings.signature ? `<img src="${app.settings.signature}" style="width:100%;height:100%;object-fit:contain;">` : `<div class="flex items-center justify-center w-full h-full bg-gray-100 text-gray-400 text-xs">TTD</div>`;
+  } else if (el.type === 'stamp') {
+    inner = app.settings.stamp ? `<img src="${app.settings.stamp}" style="width:100%;height:100%;object-fit:contain;">` : `<div class="flex items-center justify-center w-full h-full bg-gray-100 text-gray-400 text-xs">STEMPEL</div>`;
+  } else if (el.type === 'qr') {
+    inner = `<div class="flex items-center justify-center w-full h-full bg-gray-100 text-gray-400 text-xs">QR</div>`;
+  } else if (el.type === 'image') {
+    inner = el.src ? `<img src="${el.src}" style="width:100%;height:100%;object-fit:contain;">` : '';
+  }
+  return `<div class="tpl-el ${selected?'selected':''}" data-id="${el.id}" style="left:${el.x}mm;top:${el.y}mm;width:${el.w}mm;height:${el.h}mm;">${inner}</div>`;
+}
+
+function setTplZoom(z) {
+  app.editorState.zoom = z;
+  render();
+}
+
+function setDocPreviewZoom(pct, btn, imgId) {
+  const el = document.getElementById(imgId);
+  if (el) el.style.width = pct + '%';
+  if (btn && btn.closest('.tpl-zoom-bar')) btn.closest('.tpl-zoom-bar').querySelectorAll('.tpl-zoom-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function bindTemplateEditor(type) {
+  const sel = document.getElementById('tpl-select');
+  if (sel) sel.onchange = (e) => {
+    const t = app.templates.find(t => t.id === e.target.value);
+    if (t) { app.currentTemplate = JSON.parse(JSON.stringify(t)); app.editorState.selectedEl = null; render(); }
+  };
+  // Drag & click handlers
+  document.querySelectorAll('.tpl-el').forEach(node => {
+    node.onclick = (e) => {
+      e.stopPropagation();
+      app.editorState.selectedEl = node.dataset.id;
+      renderEditorProperties();
+      document.querySelectorAll('.tpl-el').forEach(n => n.classList.remove('selected'));
+      node.classList.add('selected');
+    };
+    let startX, startY, origX, origY, moving = false;
+    node.onmousedown = (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      e.preventDefault();
+      const id = node.dataset.id;
+      const el = app.currentTemplate.elements.find(x => x.id === id);
+      if (!el) return;
+      moving = true;
+      startX = e.clientX; startY = e.clientY; origX = el.x; origY = el.y;
+      app.editorState.selectedEl = id;
+      renderEditorProperties();
+      document.querySelectorAll('.tpl-el').forEach(n => n.classList.remove('selected'));
+      node.classList.add('selected');
+      const onMove = (ev) => {
+        if (!moving) return;
+        const z = app.editorState.zoom || 1;
+        const dx = (ev.clientX - startX) * 0.264583 / z; // px → mm, dikoreksi zoom agar geser tidak meleset
+        const dy = (ev.clientY - startY) * 0.264583 / z;
+        el.x = Math.max(0, origX + dx);
+        el.y = Math.max(0, origY + dy);
+        node.style.left = el.x + 'mm';
+        node.style.top = el.y + 'mm';
+      };
+      const onUp = () => { moving = false; document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); renderEditorProperties(); };
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    };
+  });
+  renderEditorProperties();
+}
+
+function renderEditorProperties() {
+  const box = document.getElementById('tpl-props');
+  if (!box) return;
+  const el = app.currentTemplate.elements.find(x => x.id === app.editorState.selectedEl);
+  if (!el) { box.innerHTML = '<h3 class="font-bold text-gray-900 text-xs mb-2">Properti Elemen</h3><div class="text-xs text-gray-400">Pilih elemen di kanvas</div>'; return; }
+  let fields = '';
+  if (el.type === 'text') {
+    const st = el.style || {};
+    fields = `
+      <div class="space-y-2">
+        <div><label>Konten</label><textarea class="input text-xs" id="prop-content" rows="3">${esc(el.content||'')}</textarea></div>
+        <div><label>Font</label><select class="input text-xs" id="prop-font"><option ${st.fontFamily==='Times New Roman'?'selected':''}>Times New Roman</option><option ${st.fontFamily==='Arial'?'selected':''}>Arial</option><option ${st.fontFamily==='Georgia'?'selected':''}>Georgia</option><option ${st.fontFamily==='Courier New'?'selected':''}>Courier New</option></select></div>
+        <div><label>Ukuran (pt)</label><input class="input text-xs" type="number" id="prop-size" value="${st.fontSize||14}"></div>
+        <div><label>Tebal</label><select class="input text-xs" id="prop-weight"><option value="normal" ${st.fontWeight==='normal'?'selected':''}>Normal</option><option value="bold" ${st.fontWeight==='bold'?'selected':''}>Bold</option></select></div>
+        <div><label>Warna</label><input class="input text-xs" type="color" id="prop-color" value="${st.color||'#000000'}"></div>
+        <div><label>Alignment</label><select class="input text-xs" id="prop-align"><option value="left" ${st.textAlign==='left'?'selected':''}>Left</option><option value="center" ${st.textAlign==='center'?'selected':''}>Center</option><option value="right" ${st.textAlign==='right'?'selected':''}>Right</option></select></div>
+      </div>`;
+  }
+  box.innerHTML = `<h3 class="font-bold text-gray-900 text-xs mb-2">Properti Elemen</h3>
+    <div class="space-y-2 mb-3">
+      <div class="grid grid-cols-2 gap-1">
+        <div><label>X (mm)</label><input class="input text-xs" type="number" id="prop-x" value="${el.x.toFixed(1)}" step="0.5"></div>
+        <div><label>Y (mm)</label><input class="input text-xs" type="number" id="prop-y" value="${el.y.toFixed(1)}" step="0.5"></div>
+        <div><label>W (mm)</label><input class="input text-xs" type="number" id="prop-w" value="${el.w.toFixed(1)}" step="0.5"></div>
+        <div><label>H (mm)</label><input class="input text-xs" type="number" id="prop-h" value="${el.h.toFixed(1)}" step="0.5"></div>
+      </div>
+    </div>
+    ${fields}
+    <button class="btn btn-danger btn-sm w-full justify-center mt-3" onclick="deleteTemplateElement()"><i class="fas fa-trash"></i> Hapus Elemen</button>`;
+  // bind
+  const apply = () => {
+    el.x = parseFloat(document.getElementById('prop-x').value) || 0;
+    el.y = parseFloat(document.getElementById('prop-y').value) || 0;
+    el.w = parseFloat(document.getElementById('prop-w').value) || 10;
+    el.h = parseFloat(document.getElementById('prop-h').value) || 10;
+    if (el.type === 'text') {
+      el.content = document.getElementById('prop-content').value;
+      el.style = el.style || {};
+      el.style.fontFamily = document.getElementById('prop-font').value;
+      el.style.fontSize = parseFloat(document.getElementById('prop-size').value) || 14;
+      el.style.fontWeight = document.getElementById('prop-weight').value;
+      el.style.color = document.getElementById('prop-color').value;
+      el.style.textAlign = document.getElementById('prop-align').value;
+    }
+    // update node
+    const node = document.querySelector(`.tpl-el[data-id="${el.id}"]`);
+    if (node) {
+      node.style.left = el.x + 'mm'; node.style.top = el.y + 'mm';
+      node.style.width = el.w + 'mm'; node.style.height = el.h + 'mm';
+      node.outerHTML = renderEditorElement(el);
+      bindTemplateEditor(app.currentTemplate.type);
+    }
+  };
+  box.querySelectorAll('input,select,textarea').forEach(inp => { inp.onchange = apply; });
+}
+
+function addTemplateElement(type) {
+  const el = {id: db.uid('el'), type, x: 20, y: 20, w: type==='text'?100:30, h: type==='text'?15:30};
+  if (type === 'text') el.content = 'Teks baru — {{NAMA_MAHASISWA}}';
+  if (type === 'text') el.style = {fontFamily:'Times New Roman', fontSize:12, fontWeight:'normal', color:'#000000', textAlign:'left', lineHeight:1.3};
+  app.currentTemplate.elements.push(el);
+  app.editorState.selectedEl = el.id;
+  render();
+}
+
+function deleteTemplateElement() {
+  if (!app.editorState.selectedEl) return;
+  app.currentTemplate.elements = app.currentTemplate.elements.filter(x => x.id !== app.editorState.selectedEl);
+  app.editorState.selectedEl = null;
+  render();
+}
+
+function updateTplName(v) { app.currentTemplate.name = v; }
+function updatePaper() {
+  app.currentTemplate.paper.width = parseFloat(document.getElementById('tpl-w').value) || 297;
+  app.currentTemplate.paper.height = parseFloat(document.getElementById('tpl-h').value) || 210;
+  render();
+}
+function updateBg() { app.currentTemplate.background = document.getElementById('tpl-bg').value; render(); }
+
+async function saveTemplate() {
+  await db.put('templates', JSON.parse(JSON.stringify(app.currentTemplate)));
+  await logAudit('Simpan Template', app.currentTemplate.name);
+  app.templates = await db.getAll('templates');
+  toast('Template disimpan', 'success');
+}
+
+function createNewTemplate(type) {
+  const newTpl = {
+    id: db.uid('tpl'),
+    name: `Template ${type === 'ijazah' ? 'Ijazah' : 'SKPI'} Baru`,
+    type,
+    paper: type === 'ijazah' ? {width:297, height:210, orientation:'landscape'} : {width:210, height:297, orientation:'portrait'},
+    background: '#ffffff',
+    elements: []
+  };
+  app.currentTemplate = newTpl;
+  app.templates.push(newTpl);
+  render();
+}
+
+function duplicateTemplate() {
+  const copy = JSON.parse(JSON.stringify(app.currentTemplate));
+  copy.id = db.uid('tpl');
+  copy.name += ' (Copy)';
+  app.currentTemplate = copy;
+  app.templates.push(copy);
+  render();
+}
+
+function resetTemplate() {
+  confirmDialog('Reset template ke default?', async () => {
+    app.currentTemplate = null;
+    render();
+  });
+}
+
+function exportTemplate() {
+  const blob = new Blob([JSON.stringify(app.currentTemplate, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `template_${app.currentTemplate.type}.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function previewTemplate() {
+  const sampleStudent = app.students[0] || {fullName:'Nama Mahasiswa', nim:'000', prodi:'Program Studi', jenjang:'Sarjana', gelar:'S.Kom.', birthPlace:'Kota', birthDate:'2000-01-01', graduationDate:'2024-08-15', ipk:'3.50', predikat:'Cum Laude', nationalDiplomaNumber:'12345'};
+  try {
+    const canvas = await renderTemplateToCanvas(app.currentTemplate, sampleStudent, app.settings);
+    openModal(`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+      <div class="modal modal-lg">
+        <div class="p-4 border-b flex justify-between"><h3 class="font-bold">Preview Template</h3><button onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+        <div class="p-3 border-b"><div class="tpl-zoom-bar" style="margin-bottom:0"><span class="tpl-zoom-label"><i class="fas fa-magnifying-glass"></i> Zoom Preview:</span>${[20,30,50,80,100].map(v => `<button class="tpl-zoom-btn ${v===100?'active':''}" onclick="setDocPreviewZoom(${v},this,'preview-img')">${v}%</button>`).join('')}</div></div>
+        <div class="p-4 overflow-auto bg-gray-100" style="max-height:70vh"><img id="preview-img" src="${canvas.toDataURL()}" style="width:100%;height:auto;display:block;margin:0 auto;border:1px solid #e2e8f0;background:#fff;"></div>
+      </div>
+    </div>`);
+  } catch(e) { toast('Gagal preview: '+e.message, 'error'); }
+}
+
+/* ================= GENERATE ================= */
+let genState = {type:'ijazah', templateId:'', students:[], results:[]};
+
+function renderGenerate(type) {
+  const tpls = app.templates.filter(t => t.type === type);
+  if (tpls.length === 0) return `<div class="card text-center py-12"><p class="text-gray-500">Belum ada template ${type}. Buat template terlebih dahulu.</p><button class="btn btn-primary mt-3" onclick="go('template_${type}')">Ke Template Editor</button></div>`;
+  if (!genState.templateId || !tpls.find(t => t.id === genState.templateId)) genState.templateId = tpls[0].id;
+  genState.type = type;
+  const prodis = [...new Set(app.students.map(s => s.prodi).filter(Boolean))];
+  const years = [...new Set(app.students.map(s => s.tahunLulus).filter(Boolean))].sort();
+  return `<div class="card mb-4">
+    <h3 class="font-bold text-gray-900 mb-3 text-sm">Pengaturan Generate ${type === 'ijazah' ? 'Ijazah' : 'SKPI'}</h3>
+    <div class="grid md:grid-cols-3 gap-3">
+      <div><label>Template</label><select class="input" id="gen-tpl">${tpls.map(t => `<option value="${t.id}" ${t.id===genState.templateId?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
+      <div><label>Filter Program Studi</label><select class="input" id="gen-prodi"><option value="">Semua Prodi</option>${prodis.map(p => `<option>${esc(p)}</option>`).join('')}</select></div>
+      <div><label>Filter Tahun Lulus</label><select class="input" id="gen-year"><option value="">Semua Tahun</option>${years.map(y => `<option>${esc(y)}</option>`).join('')}</select></div>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button class="btn btn-secondary" onclick="filterGenStudents()"><i class="fas fa-filter"></i> Terapkan Filter</button>
+      <button class="btn btn-primary" onclick="startGenerate(10)"><i class="fas fa-play"></i> Generate 10</button>
+      <button class="btn btn-primary" onclick="startGenerate(50)"><i class="fas fa-play"></i> Generate 50</button>
+      <button class="btn btn-primary" onclick="startGenerate(100)"><i class="fas fa-play"></i> Generate 100</button>
+      <button class="btn btn-success" onclick="startGenerate('all')"><i class="fas fa-play"></i> Generate Semua</button>
+    </div>
+    <div class="mt-4">
+      <label>Pilih Mahasiswa Terpilih (${app.selectedStudents.size})</label>
+      <button class="btn btn-secondary btn-sm" onclick="startGenerate('selected')"><i class="fas fa-play"></i> Generate Terpilih</button>
+    </div>
+  </div>
+  <div class="card" id="gen-list">
+    <h3 class="font-bold text-gray-900 text-sm mb-3">Daftar Mahasiswa Siap Generate</h3>
+    <div id="gen-students-list"></div>
+  </div>
+  <div class="card mt-4" id="gen-progress" style="display:none">
+    <h3 class="font-bold text-gray-900 text-sm mb-2">Progress</h3>
+    <div class="progress mb-2"><div class="progress-bar" id="gen-bar" style="width:0%"></div></div>
+    <div id="gen-status" class="text-xs text-gray-600"></div>
+  </div>`;
+}
+
+function filterGenStudents() {
+  const prodi = document.getElementById('gen-prodi')?.value || '';
+  const year = document.getElementById('gen-year')?.value || '';
+  genState.students = app.students.filter(s => {
+    if (prodi && s.prodi !== prodi) return false;
+    if (year && s.tahunLulus !== year) return false;
+    return s.graduationStatus === 'Lulus';
+  });
+  renderGenList();
+}
+
+function renderGenList() {
+  const list = document.getElementById('gen-students-list');
+  if (!list) return;
+  if (genState.students.length === 0) { list.innerHTML = '<div class="text-sm text-gray-400">Klik "Terapkan Filter" untuk menampilkan mahasiswa siap generate</div>'; return; }
+  list.innerHTML = `<div class="text-xs text-gray-500 mb-2">${genState.students.length} mahasiswa siap dibuatkan dokumen</div>
+    <div class="grid md:grid-cols-2 gap-2">
+      ${genState.students.slice(0,50).map(s => `<div class="p-2 bg-gray-50 rounded text-xs flex justify-between"><div><b>${esc(s.nim)}</b> — ${esc(s.fullName)}</div><div class="text-gray-500">${esc(s.prodi)}</div></div>`).join('')}
+    </div>`;
+}
+
+async function startGenerate(limit) {
+  const tplId = document.getElementById('gen-tpl').value;
+  const tpl = app.templates.find(t => t.id === tplId);
+  if (!tpl) { toast('Template tidak ditemukan', 'error'); return; }
+  if (!genState.students.length && typeof limit === 'number') { toast('Terapkan filter dulu', 'error'); return; }
+  let targets = genState.students;
+  if (limit === 'selected') {
+    targets = app.students.filter(s => app.selectedStudents.has(s.id));
+    if (targets.length === 0) { toast('Tidak ada mahasiswa terpilih', 'error'); return; }
+  } else if (limit === 'all') {
+    // all filtered
+  } else {
+    targets = targets.slice(0, limit);
+  }
+  if (targets.length === 0) { toast('Tidak ada target', 'error'); return; }
+
+  const progress = document.getElementById('gen-progress');
+  progress.style.display = 'block';
+  const bar = document.getElementById('gen-bar');
+  const status = document.getElementById('gen-status');
+  const results = [];
+  for (let i = 0; i < targets.length; i++) {
+    const s = targets[i];
+    status.textContent = `Memproses ${i+1}/${targets.length}: ${s.fullName}`;
+    try {
+      // Validate required fields
+      if (!s.fullName || !s.nim) { results.push({student:s, status:'error', msg:'Data tidak lengkap'}); continue; }
+      const blob = await generatePDFBlob(tpl, s, app.settings);
+      const reader = new FileReader();
+      const base64 = await new Promise((res, rej) => { reader.onload = () => res(reader.result); reader.onerror = rej; reader.readAsDataURL(blob); });
+      const archive = {
+        id: db.uid('arc'),
+        type: genState.type,
+        studentId: s.id,
+        studentName: s.fullName,
+        nim: s.nim,
+        prodi: s.prodi,
+        templateId: tpl.id,
+        templateName: tpl.name,
+        documentNumber: genState.type === 'ijazah' ? (s.nationalDiplomaNumber || s.internalDiplomaNumber || '') : (s.skpiNumber || ''),
+        fileData: base64,
+        mimeType: 'application/pdf',
+        status: 'draft',
+        printed: false,
+        generatedAt: new Date().toISOString(),
+        generatedBy: app.user.username
+      };
+      await db.put('archives', archive);
+      results.push({student:s, status:'success', archiveId: archive.id});
+    } catch(e) {
+      results.push({student:s, status:'error', msg: e.message});
+    }
+    bar.style.width = ((i+1)/targets.length*100) + '%';
+    await sleep(10); // yield to browser
+  }
+  const success = results.filter(r => r.status === 'success').length;
+  const failed = results.filter(r => r.status === 'error').length;
+  status.innerHTML = `<div class="text-green-600"><i class="fas fa-check-circle"></i> ${success} berhasil</div>${failed?`<div class="text-red-600"><i class="fas fa-times-circle"></i> ${failed} gagal</div>`:''}`;
+  await logAudit('Generate '+genState.type, `${success} berhasil, ${failed} gagal`);
+  app.archives = await db.getAll('archives');
+  toast(`${success} dokumen berhasil dibuat`, 'success');
+  genState.students = [];
+}
+
+/* ================= ARCHIVE ================= */
+function renderArchive(type) {
+  const items = app.archives.filter(a => a.type === type).sort((a,b) => (b.generatedAt||'').localeCompare(a.generatedAt||''));
+  return `<div class="card mb-4">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-bold text-gray-900 text-sm">Arsip ${type === 'ijazah' ? 'Ijazah' : 'SKPI'} (${items.length})</h3>
+      <input class="input" style="width:250px" id="arc-search" placeholder="Cari nama / NIM...">
+    </div>
+    <div class="overflow-x-auto">
+      <table>
+        <thead><tr><th>Tanggal</th><th>Mahasiswa</th><th>Prodi</th><th>Template</th><th>Status</th><th>Cetak</th><th>Aksi</th></tr></thead>
+        <tbody id="arc-body">${renderArchiveRows(items)}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderArchiveRows(items) {
+  return items.map(a => `<tr>
+    <td class="text-xs">${new Date(a.generatedAt).toLocaleString('id-ID')}</td>
+    <td><b>${esc(a.studentName)}</b><br><span class="text-xs font-mono text-gray-500">${esc(a.nim)}</span></td>
+    <td class="text-xs">${esc(a.prodi||'-')}</td>
+    <td class="text-xs">${esc(a.templateName||'-')}</td>
+    <td>${a.status === 'signed' ? '<span class="badge badge-green">Disahkan</span>' : a.status === 'printed' ? '<span class="badge badge-blue">Dicetak</span>' : '<span class="badge badge-yellow">Draft</span>'}</td>
+    <td>${a.printed ? '<span class="badge badge-blue">Sudah</span>' : '<span class="badge badge-gray">Belum</span>'}</td>
+    <td class="whitespace-nowrap">
+      <button class="btn btn-secondary btn-sm" onclick="viewArchive('${a.id}')" title="Preview"><i class="fas fa-eye"></i></button>
+      <button class="btn btn-secondary btn-sm" onclick="downloadArchive('${a.id}')" title="Download"><i class="fas fa-download"></i></button>
+      ${a.status !== 'signed' ? `<button class="btn btn-success btn-sm" onclick="signArchive('${a.id}')" title="Sahkan"><i class="fas fa-check"></i></button>` : ''}
+      <button class="btn btn-danger btn-sm" onclick="deleteArchive('${a.id}')" title="Hapus"><i class="fas fa-trash"></i></button>
+    </td>
+  </tr>`).join('') || '<tr><td colspan="7" class="text-center text-gray-400 py-6">Belum ada arsip</td></tr>';
+}
+
+function bindArchive(type) {
+  const s = document.getElementById('arc-search');
+  if (s) s.oninput = (e) => {
+    const q = e.target.value.toLowerCase();
+    const items = app.archives.filter(a => a.type === type && ((a.studentName||'').toLowerCase().includes(q) || (a.nim||'').toLowerCase().includes(q)));
+    document.getElementById('arc-body').innerHTML = renderArchiveRows(items);
+  };
+}
+
+function viewArchive(id) {
+  const a = app.archives.find(x => x.id === id);
+  if (!a || !a.fileData) { toast('File tidak tersedia', 'error'); return; }
+  openModal(`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal modal-lg">
+      <div class="p-4 border-b flex justify-between"><h3 class="font-bold">${esc(a.studentName)} — ${a.type}</h3><button onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+      <div class="p-3 border-b"><div class="tpl-zoom-bar" style="margin-bottom:0"><span class="tpl-zoom-label"><i class="fas fa-magnifying-glass"></i> Zoom Preview:</span>${[20,30,50,80,100].map(v => `<button class="tpl-zoom-btn ${v===100?'active':''}" onclick="setDocPreviewZoom(${v},this,'archive-preview-frame')">${v}%</button>`).join('')}</div></div>
+      <div class="p-4 overflow-auto bg-gray-100"><iframe id="archive-preview-frame" src="${a.fileData}" style="width:100%;height:70vh;display:block;margin:0 auto;border:1px solid #e2e8f0;background:#fff"></iframe></div>
+    </div>
+  </div>`);
+}
+
+function downloadArchive(id) {
+  const a = app.archives.find(x => x.id === id);
+  if (!a || !a.fileData) return;
+  const link = document.createElement('a');
+  link.href = a.fileData;
+  link.download = `${a.type}_${a.studentName.replace(/\s+/g,'_')}_${a.nim}.pdf`;
+  link.click();
+}
+
+async function signArchive(id) {
+  const a = app.archives.find(x => x.id === id);
+  if (!a) return;
+  a.status = 'signed';
+  a.signedAt = new Date().toISOString();
+  a.signedBy = app.user.username;
+  await db.put('archives', a);
+  await logAudit('Sahkan Dokumen', `${a.studentName} (${a.type})`);
+  app.archives = await db.getAll('archives');
+  toast('Dokumen disahkan', 'success');
+  render();
+}
+
+function deleteArchive(id) {
+  confirmDialog('Hapus arsip ini?', async () => {
+    await db.del('archives', id);
+    app.archives = await db.getAll('archives');
+    toast('Arsip dihapus', 'success');
+    render();
+  });
+}
+
+/* ================= PRINT CENTER ================= */
+function renderPrintCenter(type) {
+  const items = app.archives.filter(a => a.type === type && a.status === 'signed');
+  return `<div class="card mb-4">
+    <div class="flex flex-wrap gap-2 items-end">
+      <div class="flex-1 min-w-[200px]"><label>Filter Nama / NIM</label><input class="input" id="print-search" placeholder="Cari..."></div>
+      <button class="btn btn-secondary" onclick="selectAllPrint('${type}')"><i class="fas fa-check-double"></i> Pilih Semua</button>
+      <button class="btn btn-secondary" onclick="previewPrintSelected('${type}')"><i class="fas fa-eye"></i> Preview Terpilih</button>
+      <button class="btn btn-secondary" onclick="printSelected('${type}')"><i class="fas fa-print"></i> Print Massal</button>
+      <button class="btn btn-primary" onclick="downloadSelectedZip('${type}')"><i class="fas fa-file-zipper"></i> Download ZIP</button>
+    </div>
+  </div>
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table>
+        <thead><tr><th><input type="checkbox" id="print-all-check" onchange="toggleAllPrint(this.checked)"></th><th>Mahasiswa</th><th>NIM</th><th>Prodi</th><th>Status</th><th>Dicetak</th><th>Aksi</th></tr></thead>
+        <tbody id="print-body">${renderPrintRows(items, type)}</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="mt-4 card bg-blue-50 border-blue-200">
+    <p class="text-xs text-blue-800"><i class="fas fa-info-circle mr-1"></i> Print langsung membuka PDF asli di iframe yang terlihat lalu mengirimnya ke dialog print. Kalau dialog print masih kosong, pakai tombol mata (Preview) lalu tombol Buka di Tab Baru, dan print dari tab PDF dengan Ctrl+P.</p>
+  </div>`;
+}
+
+function renderPrintRows(items, type) {
+  return items.map(a => `<tr>
+    <td><input type="checkbox" class="print-check" data-id="${a.id}"></td>
+    <td><b>${esc(a.studentName)}</b></td>
+    <td class="font-mono text-xs">${esc(a.nim)}</td>
+    <td class="text-xs">${esc(a.prodi||'-')}</td>
+    <td><span class="badge badge-green">Disahkan</span></td>
+    <td>${a.printed?'<span class="badge badge-blue">Ya</span>':'<span class="badge badge-gray">Belum</span>'}</td>
+    <td class="whitespace-nowrap">
+      <button class="btn btn-secondary btn-sm" onclick="previewPrintArchives(['${a.id}'])" title="Preview Print"><i class="fas fa-eye"></i></button>
+      <button class="btn btn-secondary btn-sm" onclick="printSingleArchive('${a.id}')" title="Print Langsung"><i class="fas fa-print"></i></button>
+      <button class="btn btn-secondary btn-sm" onclick="downloadArchive('${a.id}')"><i class="fas fa-download"></i></button>
+    </td>
+  </tr>`).join('') || '<tr><td colspan="7" class="text-center text-gray-400 py-6">Belum ada dokumen disahkan untuk dicetak</td></tr>';
+}
+
+function bindPrintCenter(type) {
+  const s = document.getElementById('print-search');
+  if (s) s.oninput = (e) => {
+    const q = e.target.value.toLowerCase();
+    const items = app.archives.filter(a => a.type === type && a.status === 'signed' && ((a.studentName||'').toLowerCase().includes(q) || (a.nim||'').toLowerCase().includes(q)));
+    document.getElementById('print-body').innerHTML = renderPrintRows(items, type);
+  };
+}
+
+function selectAllPrint(type) {
+  document.querySelectorAll('.print-check').forEach(c => c.checked = true);
+}
+function toggleAllPrint(checked) {
+  document.querySelectorAll('.print-check').forEach(c => c.checked = checked);
+}
+
+async function printSelected(type) {
+  const ids = [...document.querySelectorAll('.print-check:checked')].map(c => c.dataset.id);
+  if (ids.length === 0) { toast('Pilih dokumen dulu', 'error'); return; }
+  await printArchives(ids);
+}
+
+async function printSingleArchive(id) { await printArchives([id]); }
+
+let printPreviewState = {ids:[], index:0};
+
+/* PDF disimpan sebagai data URL. Untuk print, ubah ke blob: URL.
+   data: URL punya origin opaque sehingga parent tidak bisa memanggil
+   print() pada iframe-nya, dan iframe tersembunyi (0x0 / display:none)
+   tidak di-render Chrome saat print -> hasilnya blank putih. */
+function dataUrlToBlobUrl(dataUrl) {
+  const parts = dataUrl.split(',');
+  const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'application/pdf';
+  const bin = atob(parts[1] || '');
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], {type: mime}));
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return url;
+}
+
+function openPdfInNewTab(doc) {
+  try {
+    const url = dataUrlToBlobUrl(doc.fileData);
+    const w = window.open(url, '_blank');
+    if (!w) toast('Popup diblokir browser. Izinkan popup untuk situs ini, lalu coba lagi.', 'error');
+  } catch (e) { toast('Tidak bisa membuka PDF', 'error'); }
+}
+
+function previewPrintSelected(type) {
+  const ids = [...document.querySelectorAll('.print-check:checked')].map(c => c.dataset.id);
+  if (ids.length === 0) { toast('Pilih dokumen dulu', 'error'); return; }
+  previewPrintArchives(ids);
+}
+
+function previewPrintArchives(ids) {
+  const docs = app.archives.filter(a => ids.includes(a.id) && a.fileData);
+  if (docs.length === 0) { toast('File tidak tersedia untuk di-preview', 'error'); return; }
+  printPreviewState = {ids: docs.map(d => d.id), index: 0};
+  openModal(`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal modal-lg">
+      <div class="p-4 border-b flex justify-between items-center"><h3 class="font-bold">Preview Print (${docs.length} dokumen)</h3><button onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+      <div class="p-3 border-b flex flex-wrap items-center gap-2">
+        <div class="tpl-zoom-bar" style="margin-bottom:0"><span class="tpl-zoom-label"><i class="fas fa-magnifying-glass"></i> Zoom Preview:</span>${[20,30,50,80,100].map(v => `<button class="tpl-zoom-btn ${v===100?'active':''}" onclick="setDocPreviewZoom(${v},this,'print-preview-frame')">${v}%</button>`).join('')}</div>
+        <div class="flex items-center gap-2 ml-auto">
+          <button class="btn btn-secondary btn-sm" id="print-preview-prev" onclick="showPrintPreviewDoc(printPreviewState.index-1)"><i class="fas fa-chevron-left"></i></button>
+          <span class="text-xs font-semibold text-gray-700" id="print-preview-label"></span>
+          <button class="btn btn-secondary btn-sm" id="print-preview-next" onclick="showPrintPreviewDoc(printPreviewState.index+1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="p-4 overflow-auto bg-gray-100"><iframe id="print-preview-frame" style="width:100%;height:65vh;display:block;margin:0 auto;border:1px solid #e2e8f0;background:#fff"></iframe></div>
+      <div class="p-4 border-t flex flex-wrap justify-end gap-2">
+        <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+        <button class="btn btn-secondary" onclick="openPrintPreviewInNewTab()"><i class="fas fa-external-link-alt"></i> Buka di Tab Baru</button>
+        <button class="btn btn-primary" onclick="confirmPrintPreview()"><i class="fas fa-print"></i> Print</button>
+      </div>
+    </div>
+  </div>`);
+  showPrintPreviewDoc(0);
+}
+
+function showPrintPreviewDoc(index) {
+  const docs = printPreviewState.ids.map(id => app.archives.find(a => a.id === id)).filter(Boolean);
+  if (docs.length === 0) return;
+  if (index < 0) index = 0;
+  if (index >= docs.length) index = docs.length - 1;
+  printPreviewState.index = index;
+  const doc = docs[index];
+  const frame = document.getElementById('print-preview-frame');
+  if (frame) frame.src = dataUrlToBlobUrl(doc.fileData);
+  const label = document.getElementById('print-preview-label');
+  if (label) label.textContent = `${index + 1} / ${docs.length} — ${doc.studentName} (${doc.nim})`;
+  const prev = document.getElementById('print-preview-prev');
+  const next = document.getElementById('print-preview-next');
+  if (prev) prev.disabled = index === 0;
+  if (next) next.disabled = index === docs.length - 1;
+}
+
+function openPrintPreviewInNewTab() {
+  const doc = app.archives.find(a => a.id === printPreviewState.ids[printPreviewState.index]);
+  if (doc) openPdfInNewTab(doc);
+}
+
+/* Print dari modal preview: print iframe yang SEDANG TERLIHAT, jangan
+   tutup modal dulu dan jangan pindah ke iframe tersembunyi. PDF-nya
+   sudah termuat, jadi print dipanggil langsung dalam klik yang sama. */
+async function confirmPrintPreview() {
+  const doc = app.archives.find(a => a.id === printPreviewState.ids[printPreviewState.index]);
+  if (!doc || !doc.fileData) return;
+  const frame = document.getElementById('print-preview-frame');
+  if (!frame) return;
+  try {
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  } catch (e) {
+    openPdfInNewTab(doc);
+    return;
+  }
+  await sleep(500);
+  doc.printed = true;
+  doc.printedAt = new Date().toISOString();
+  doc.printedBy = app.user.username;
+  await db.put('archives', doc);
+  app.archives = await db.getAll('archives');
+  toast('Perintah print dikirim', 'success');
+  render();
+}
+
+/* Print langsung: tampilkan PDF di overlay iframe yang TERLIHAT
+   (bukan 0x0 / display:none), tunggu PDF viewer Chrome selesai
+   me-render, baru panggil print() pada iframe itu. Overlay dihapus
+   setelah dialog print ditutup. */
+function printOnePdfVisible(doc) {
+  return new Promise((resolve) => {
+    const blobUrl = dataUrlToBlobUrl(doc.fileData);
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:9999;display:flex;flex-direction:column;';
+    overlay.innerHTML = `<div style="padding:10px 14px;font-size:13px;font-weight:600;color:#334155;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Menyiapkan print — ${esc(doc.studentName)} (${esc(doc.nim)}). Jangan tutup halaman ini.</span><button id="print-overlay-cancel" class="btn btn-secondary btn-sm" type="button">Batal</button></div><iframe style="flex:1;width:100%;border:0;background:#fff"></iframe>`;
+    const iframe = overlay.querySelector('iframe');
+    iframe.src = blobUrl;
+    document.body.appendChild(overlay);
+    let done = false;
+    const cleanup = () => { if (done) return; done = true; overlay.remove(); resolve(); };
+    overlay.querySelector('#print-overlay-cancel').onclick = cleanup;
+    iframe.onload = async () => {
+      await sleep(1000);
+      if (done) return;
+      try {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      } catch (e) {
+        window.open(blobUrl, '_blank');
+        setTimeout(cleanup, 500);
+        return;
+      }
+      try { iframe.contentWindow.addEventListener('afterprint', cleanup, {once: true}); } catch (e) {}
+      setTimeout(cleanup, 3000);
+    };
+    iframe.onerror = () => { window.open(blobUrl, '_blank'); cleanup(); };
+    setTimeout(cleanup, 15000);
+  });
+}
+
+async function printArchives(ids) {
+  const docs = app.archives.filter(a => ids.includes(a.id) && a.fileData);
+  if (docs.length === 0) { toast('File tidak tersedia untuk di-print', 'error'); return; }
+  if (docs.length !== ids.length) toast('Sebagian dokumen tidak punya file, sisanya tetap di-print', 'warning');
+  for (const doc of docs) {
+    await printOnePdfVisible(doc);
+    doc.printed = true;
+    doc.printedAt = new Date().toISOString();
+    doc.printedBy = app.user.username;
+    await db.put('archives', doc);
+    await sleep(300);
+  }
+  await logAudit('Print Massal', `${docs.length} dokumen`);
+  app.archives = await db.getAll('archives');
+  toast('Perintah print dikirim', 'success');
+  render();
+}
+
+/* ================= DOWNLOAD CENTER ================= */
+function renderDownloadCenter(mode) {
+  const items = app.archives.filter(a => a.fileData);
+  return `<div class="card mb-4">
+    <p class="text-sm text-gray-600 mb-4">${mode === 'zip' ? 'Pilih dokumen untuk diunduh sebagai ZIP berisi PDF tiap mahasiswa.' : 'Unduh dokumen PDF satuan atau pilih beberapa untuk ZIP.'}</p>
+    <div class="flex flex-wrap gap-2 mb-3">
+      <button class="btn btn-secondary btn-sm" onclick="document.querySelectorAll('.dl-check').forEach(c=>c.checked=true)">Pilih Semua</button>
+      <button class="btn btn-secondary btn-sm" onclick="document.querySelectorAll('.dl-check').forEach(c=>c.checked=false)">Bersihkan</button>
+      <button class="btn btn-primary" onclick="downloadCheckedZip()"><i class="fas fa-file-zipper"></i> Download ZIP Terpilih</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table>
+        <thead><tr><th><input type="checkbox" onchange="document.querySelectorAll('.dl-check').forEach(c=>c.checked=this.checked)"></th><th>Mahasiswa</th><th>Tipe</th><th>NIM</th><th>Aksi</th></tr></thead>
+        <tbody>${items.map(a => `<tr>
+          <td><input type="checkbox" class="dl-check" data-id="${a.id}"></td>
+          <td>${esc(a.studentName||a.name||'-')}</td>
+          <td>${esc(a.type)}</td>
+          <td class="font-mono text-xs">${esc(a.nim||'-')}</td>
+          <td><button class="btn btn-secondary btn-sm" onclick="downloadArchive('${a.id}')"><i class="fas fa-download"></i> PDF</button></td>
+        </tr>`).join('') || '<tr><td colspan="5" class="text-center text-gray-400 py-6">Belum ada dokumen</td></tr>'}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+async function downloadCheckedZip() {
+  const ids = [...document.querySelectorAll('.dl-check:checked')].map(c => c.dataset.id);
+  if (ids.length === 0) { toast('Pilih dokumen dulu', 'error'); return; }
+  const zip = new JSZip();
+  for (const id of ids) {
+    const a = app.archives.find(x => x.id === id);
+    if (!a || !a.fileData) continue;
+    const b64 = a.fileData.split(',')[1];
+    const fname = `${a.type}_${(a.studentName||'dokumen').replace(/\s+/g,'_')}_${a.nim||''}.pdf`;
+    zip.file(fname, b64, {base64:true});
+  }
+  const blob = await zip.generateAsync({type:'blob'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `ijazah_skpi_${Date.now()}.zip`;
+  link.click();
+  await logAudit('Download ZIP', `${ids.length} dokumen`);
+  toast('ZIP berhasil diunduh', 'success');
+}
+
+async function downloadSelectedZip(type) {
+  const ids = [...document.querySelectorAll('.print-check:checked')].map(c => c.dataset.id);
+  if (ids.length === 0) { toast('Pilih dokumen dulu', 'error'); return; }
+  const zip = new JSZip();
+  for (const id of ids) {
+    const a = app.archives.find(x => x.id === id);
+    if (!a || !a.fileData) continue;
+    const b64 = a.fileData.split(',')[1];
+    const fname = `${a.type}_${(a.studentName||'dokumen').replace(/\s+/g,'_')}_${a.nim||''}.pdf`;
+    zip.file(fname, b64, {base64:true});
+  }
+  const blob = await zip.generateAsync({type:'blob'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `${type}_${Date.now()}.zip`;
+  link.click();
+  toast('ZIP diunduh', 'success');
+}
+
+/* ================= VERIFY ================= */
+function renderVerify() {
+  return `<div class="card">
+    <h3 class="font-bold text-gray-900 mb-2 text-sm">Verifikasi Dokumen</h3>
+    <p class="text-xs text-gray-500 mb-4">Masukkan ID dokumen atau scan QR untuk memverifikasi. Catatan: verifikasi ini bersifat lokal dan bukan pengganti verifikasi publik resmi.</p>
+    <div class="flex gap-2">
+      <input class="input" id="verify-input" placeholder="ID Dokumen (e.g. arc_xxx)">
+      <button class="btn btn-primary" onclick="doVerify()"><i class="fas fa-search"></i> Verifikasi</button>
+    </div>
+    <div id="verify-result" class="mt-4"></div>
+  </div>`;
+}
+
+async function doVerify() {
+  const input = document.getElementById('verify-input').value.trim();
+  const res = document.getElementById('verify-result');
+  if (!input) return;
+  let doc;
+  // Try by id, or by studentId containing
+  doc = app.archives.find(a => a.id === input);
+  if (!doc) {
+    // try studentId match in archives
+    const found = app.students.find(s => s.id === input);
+    if (found) {
+      const docs = app.archives.filter(a => a.studentId === found.id);
+      res.innerHTML = docs.length ? docs.map(d => `<div class="p-3 bg-green-50 rounded mb-2 text-sm"><b>${esc(d.studentName)}</b> — ${esc(d.type)} — ${d.status === 'signed' ? '✅ Disahkan' : '⏳ Draft'}</div>`).join('') : '<div class="p-3 bg-red-50 rounded text-sm">Dokumen tidak ditemukan untuk mahasiswa ini</div>';
+      return;
+    }
+    res.innerHTML = '<div class="p-3 bg-red-50 rounded text-sm text-red-700"><i class="fas fa-times-circle"></i> Dokumen tidak ditemukan</div>';
+    return;
+  }
+  if (doc.status === 'signed') {
+    res.innerHTML = `<div class="p-4 bg-green-50 border border-green-200 rounded">
+      <div class="font-bold text-green-800 mb-2"><i class="fas fa-check-circle"></i> Dokumen Terdaftar & Disahkan</div>
+      <div class="text-sm text-green-900">
+        <div><b>Mahasiswa:</b> ${esc(doc.studentName)}</div>
+        <div><b>NIM:</b> ${esc(doc.nim)}</div>
+        <div><b>Tipe:</b> ${esc(doc.type)}</div>
+        <div><b>Template:</b> ${esc(doc.templateName)}</div>
+        <div><b>Tanggal:</b> ${new Date(doc.generatedAt).toLocaleString('id-ID')}</div>
+        ${doc.documentNumber?`<div><b>Nomor:</b> ${esc(doc.documentNumber)}</div>`:''}
+        ${doc.signedBy?`<div><b>Disahkan oleh:</b> ${esc(doc.signedBy)} pada ${new Date(doc.signedAt).toLocaleString('id-ID')}</div>`:''}
+      </div>
+    </div>`;
+  } else {
+    res.innerHTML = `<div class="p-4 bg-amber-50 border border-amber-200 rounded">
+      <div class="font-bold text-amber-800 mb-2"><i class="fas fa-hourglass-half"></i> Dokumen Terdaftar — Belum Disahkan</div>
+      <div class="text-sm text-amber-900"><b>Mahasiswa:</b> ${esc(doc.studentName)} — ${esc(doc.nim)}</div>
+    </div>`;
+  }
+}
+
+/* ================= REPORTS ================= */
+function renderReports() {
+  const byProdi = {};
+  app.students.forEach(s => { if (!byProdi[s.prodi]) byProdi[s.prodi] = {total:0, ijazah:0, skpi:0, printed:0}; byProdi[s.prodi].total++; });
+  app.archives.forEach(a => {
+    if (byProdi[a.prodi]) {
+      if (a.type === 'ijazah') byProdi[a.prodi].ijazah++;
+      if (a.type === 'skpi') byProdi[a.prodi].skpi++;
+      if (a.printed) byProdi[a.prodi].printed++;
+    }
+  });
+  return `<div class="card mb-4">
+    <h3 class="font-bold text-gray-900 mb-3 text-sm">Rekapitulasi per Program Studi</h3>
+    <div class="overflow-x-auto"><table>
+      <thead><tr><th>Program Studi</th><th>Total Mahasiswa</th><th>Ijazah</th><th>SKPI</th><th>Dicetak</th></tr></thead>
+      <tbody>${Object.entries(byProdi).map(([p,v]) => `<tr><td class="font-semibold">${esc(p)}</td><td>${v.total}</td><td>${v.ijazah}</td><td>${v.skpi}</td><td>${v.printed}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-gray-400 py-6">Belum ada data</td></tr>'}</tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h3 class="font-bold text-gray-900 mb-3 text-sm">Ekspor Laporan</h3>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn btn-primary" onclick="exportReportExcel()"><i class="fas fa-file-excel"></i> Excel</button>
+      <button class="btn btn-danger" onclick="exportReportPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+      <button class="btn btn-secondary" onclick="exportReportCSV()"><i class="fas fa-file-csv"></i> CSV</button>
+    </div>
+  </div>`;
+}
+
+function exportReportExcel() {
+  const data = app.students.map(s => ({
+    NIM:s.nim, 'Nama Lengkap':s.fullName, Prodi:s.prodi, Angkatan:s.angkatan, 'Tahun Lulus':s.tahunLulus,
+    IPK:s.ipk, Predikat:s.predikat, 'Status Kelulusan':s.graduationStatus,
+    'No Ijazah Nasional':s.nationalDiplomaNumber, 'No Ijazah Internal':s.internalDiplomaNumber, 'No SKPI':s.skpiNumber,
+    'Ijazah Dibuat': app.archives.some(a => a.studentId === s.id && a.type === 'ijazah') ? 'Ya' : 'Tidak',
+    'SKPI Dibuat': app.archives.some(a => a.studentId === s.id && a.type === 'skpi') ? 'Ya' : 'Tidak'
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Rekap');
+  XLSX.writeFile(wb, `Rekap_${Date.now()}.xlsx`);
+  logAudit('Export Laporan Excel', '');
+}
+
+function exportReportCSV() {
+  const headers = ['NIM','Nama','Prodi','Angkatan','Tahun Lulus','IPK','Predikat','Status'];
+  const rows = app.students.map(s => [s.nim, s.fullName, s.prodi, s.angkatan, s.tahunLulus, s.ipk, s.predikat, s.graduationStatus]);
+  const csv = [headers, ...rows].map(r => r.map(c => `"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'rekap.csv'; link.click();
+}
+
+function exportReportPDF() {
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('l','mm','a4');
+  pdf.setFontSize(14); pdf.text('Rekapitulasi Mahasiswa', 14, 15);
+  pdf.setFontSize(9);
+  let y = 25;
+  pdf.text('NIM', 14, y); pdf.text('Nama', 40, y); pdf.text('Prodi', 90, y); pdf.text('IPK', 140, y); pdf.text('Status', 165, y);
+  y += 5;
+  app.students.slice(0,40).forEach(s => {
+    if (y > 200) { pdf.addPage(); y = 20; }
+    pdf.text(String(s.nim||''), 14, y);
+    pdf.text(String((s.fullName||'').slice(0,30)), 40, y);
+    pdf.text(String((s.prodi||'').slice(0,25)), 90, y);
+    pdf.text(String(s.ipk||''), 140, y);
+    pdf.text(String(s.graduationStatus||''), 165, y);
+    y += 5;
+  });
+  pdf.save(`Rekap_${Date.now()}.pdf`);
+  logAudit('Export Laporan PDF', '');
+}
+
+/* ================= REGULATIONS ================= */
+function renderRegulations() {
+  const regs = [
+    {no:'Permendikbudristek No. 50 Tahun 2024', title:'Ijazah, Sertifikat Kompetensi, dan Sertifikat Profesi Jenjang Pendidikan Tinggi', date:'2024', url:'https://jdih.kemdikbud.go.id'},
+    {no:'Permendiktisaintek No. 39 Tahun 2025', title:'Penjaminan Mutu Pendidikan Tinggi', date:'2025', url:'https://jdih.kemdikbud.go.id'},
+    {no:'Permendiktisaintek No. 10 Tahun 2026', title:'Perubahan atas Permendiktisaintek No. 39 Tahun 2025', date:'2026', url:'https://jdih.kemdikbud.go.id'},
+    {no:'Ketentuan PISN', title:'Penomoran Ijazah dan Sertifikat Nasional', date:'berlaku', url:'https://pisn.kemdikbud.go.id'},
+    {no:'Ketentuan SKPI & KKNI', title:'Surat Keterangan Pendamping Ijazah dan Kualifikasi Lulusan', date:'berlaku', url:'https://kkni.kemdikbud.go.id'}
+  ];
+  return `<div class="card mb-4">
+    <h3 class="font-bold text-gray-900 mb-3 text-sm">Referensi Regulasi Indonesia</h3>
+    <div class="space-y-3">
+      ${regs.map(r => `<div class="p-4 bg-gray-50 rounded-lg">
+        <div class="font-bold text-gray-900 text-sm">${esc(r.no)}</div>
+        <div class="text-sm text-gray-700 mt-1">${esc(r.title)}</div>
+        <div class="text-xs text-gray-500 mt-1">Tanggal berlaku: ${esc(r.date)} • <a class="text-blue-600 underline" href="${r.url}" target="_blank">Sumber resmi</a></div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card mb-4">
+    <h3 class="font-bold text-gray-900 mb-3 text-sm">Checklist Kepatuhan</h3>
+    <div class="space-y-2 text-sm">
+      ${[
+        'Ijazah memuat Nomor Ijazah Nasional',
+        'Ijazah memuat identitas perguruan tinggi',
+        'Ijazah memuat NPP dan NPPS',
+        'Ijazah memuat program pendidikan dan program studi',
+        'Ijazah memuat identitas lulusan dan gelar',
+        'Ijazah memuat tanggal kelulusan dan tanggal penerbitan',
+        'Ijazah memuat nama, jabatan, dan tanda tangan pejabat berwenang',
+        'SKPI memuat kualifikasi dan kompetensi lulusan',
+        'Dokumen berbahasa Indonesia tersedia',
+        'Pengesahan mendukung tanda tangan basah atau elektronik tersertifikasi',
+        'Nomor Ijazah Nasional berasal dari proses resmi PISN'
+      ].map(item => `<label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" checked class="mt-1"><span class="text-gray-700">${item}</span></label>`).join('')}
+    </div>
+  </div>
+  <div class="card bg-amber-50 border-amber-200">
+    <h3 class="font-bold text-amber-900 mb-2 text-sm"><i class="fas fa-info-circle mr-1"></i> Catatan Implementasi</h3>
+    <p class="text-xs text-amber-800">Aturan regulasi tidak dikunci dalam kode. Konfigurasi ini dapat diperbarui apabila ada perubahan peraturan. Untuk kepatuhan penuh, hubungkan aplikasi dengan sistem PISN, PDDikti, dan penyelenggara tanda tangan elektronik tersertifikasi (BSrE).</p>
+  </div>`;
+}
+
+/* ================= BACKUP ================= */
+function renderBackup() {
+  return `<div class="grid md:grid-cols-2 gap-4">
+    <div class="card">
+      <h3 class="font-bold text-gray-900 mb-2 text-sm"><i class="fas fa-download text-blue-600 mr-1"></i> Backup Database</h3>
+      <p class="text-xs text-gray-500 mb-4">Ekspor seluruh data ke file JSON atau ZIP berisi file terpisah.</p>
+      <div class="space-y-2">
+        <button class="btn btn-primary w-full justify-center" onclick="backupJSON()"><i class="fas fa-file-code"></i> Backup JSON Lengkap</button>
+        <button class="btn btn-primary w-full justify-center" onclick="backupZIP()"><i class="fas fa-file-zipper"></i> Backup ZIP (database + arsip)</button>
+        <button class="btn btn-secondary w-full justify-center" onclick="backupByProdi()"><i class="fas fa-filter"></i> Backup per Program Studi</button>
+        <button class="btn btn-secondary w-full justify-center" onclick="backupByYear()"><i class="fas fa-filter"></i> Backup per Tahun Lulus</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="font-bold text-gray-900 mb-2 text-sm"><i class="fas fa-upload text-green-600 mr-1"></i> Restore Database</h3>
+      <p class="text-xs text-gray-500 mb-4">Impor file backup JSON. Data lama tidak dihapus otomatis — Anda dapat memilih mode.</p>
+      <div class="upload-box" onclick="document.getElementById('restore-file').click()">
+        <i class="fas fa-file-upload text-2xl text-blue-600 mb-2"></i>
+        <div class="font-semibold text-gray-700 text-sm">Klik untuk memilih file backup</div>
+        <div class="text-xs text-gray-500 mt-1">Format: .json atau .zip</div>
+      </div>
+      <input type="file" id="restore-file" class="hidden" accept=".json,.zip">
+      <div id="restore-preview" class="mt-3"></div>
+    </div>
+  </div>`;
+}
+
+function bindBackup() {
+  const f = document.getElementById('restore-file');
+  if (!f) return;
+  f.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      if (file.name.endsWith('.zip')) {
+        const zip = await JSZip.loadAsync(await file.arrayBuffer());
+        const dbFile = zip.file('database.json');
+        if (!dbFile) { toast('database.json tidak ditemukan dalam ZIP', 'error'); return; }
+        const json = JSON.parse(await dbFile.async('string'));
+        showRestorePreview(json);
+      } else {
+        const text = await file.text();
+        const json = JSON.parse(text);
+        showRestorePreview(json);
+      }
+    } catch(err) { toast('Gagal membaca file: '+err.message, 'error'); }
+  };
+}
+
+function showRestorePreview(data) {
+  const el = document.getElementById('restore-preview');
+  const counts = Object.entries(data).filter(([k]) => k !== 'meta').map(([k,v]) => `<div class="flex justify-between text-xs py-1"><span>${k}</span><span class="font-semibold">${Array.isArray(v)?v.length:'-'}</span></div>`).join('');
+  el.innerHTML = `<div class="p-3 bg-blue-50 rounded text-xs">
+    <div class="font-bold text-blue-800 mb-2">Preview Backup</div>
+    <div class="mb-2">Versi: ${esc(data.meta?.version || '-')} • Tanggal: ${data.meta?.date?new Date(data.meta.date).toLocaleString('id-ID'):'-'}</div>
+    <div class="space-y-1">${counts}</div>
+    <div class="flex gap-2 mt-3">
+      <button class="btn btn-primary btn-sm" onclick='restoreData(${JSON.stringify(JSON.stringify(data)).replace(/'/g,"\\'")})'><i class="fas fa-download"></i> Restore (Merge)</button>
+      <button class="btn btn-danger btn-sm" onclick='restoreDataReplace(${JSON.stringify(JSON.stringify(data)).replace(/'/g,"\\'")})'><i class="fas fa-replace"></i> Restore (Replace)</button>
+    </div>
+  </div>`;
+}
+
+async function backupJSON() {
+  const data = await exportAllData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `backup_${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.json`; link.click();
+  await logAudit('Backup JSON', 'Full backup');
+  toast('Backup JSON berhasil diunduh', 'success');
+}
+
+async function exportAllData() {
+  const data = { meta: { version: app.settings.version || '1.0.0', date: new Date().toISOString(), app: 'IJAZAH & SKPI PRO', institution: app.settings.institutionName } };
+  for (const s of STORES) data[s] = await db.getAll(s);
+  return data;
+}
+
+async function backupZIP() {
+  const data = await exportAllData();
+  const zip = new JSZip();
+  zip.file('database.json', JSON.stringify(data, null, 2));
+  zip.file('settings.json', JSON.stringify(data.settings, null, 2));
+  zip.file('students.json', JSON.stringify(data.students, null, 2));
+  zip.file('templates.json', JSON.stringify(data.templates, null, 2));
+  zip.file('archives.json', JSON.stringify(data.archives, null, 2));
+  zip.file('manifest.json', JSON.stringify({version: data.meta.version, date: data.meta.date, institution: data.meta.institution}, null, 2));
+  // Also include archive PDF files as separate files
+  const docsFolder = zip.folder('documents');
+  data.archives.forEach(a => {
+    if (a.fileData && a.fileData.startsWith('data:')) {
+      const b64 = a.fileData.split(',')[1];
+      const fname = `${a.type}_${(a.studentName||'doc').replace(/\s+/g,'_')}_${a.nim||''}.pdf`;
+      docsFolder.file(fname, b64, {base64:true});
+    }
+  });
+  const blob = await zip.generateAsync({type:'blob'});
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `backup_${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.zip`; link.click();
+  await logAudit('Backup ZIP', 'Full backup dengan arsip');
+  toast('Backup ZIP berhasil diunduh', 'success');
+}
+
+async function backupByProdi() {
+  const prodis = [...new Set(app.students.map(s => s.prodi).filter(Boolean))];
+  const prodi = prompt('Masukkan nama Program Studi:\n' + prodis.join(', '));
+  if (!prodi) return;
+  const students = app.students.filter(s => s.prodi === prodi);
+  const data = {
+    meta: {version:'1.0.0', date:new Date().toISOString(), institution:app.settings.institutionName, filter:{prodi}},
+    students,
+    archives: app.archives.filter(a => students.some(s => s.id === a.studentId))
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `backup_${prodi.replace(/\s+/g,'_')}.json`; link.click();
+}
+
+async function backupByYear() {
+  const years = [...new Set(app.students.map(s => s.tahunLulus).filter(Boolean))].sort();
+  const year = prompt('Masukkan Tahun Lulus:\n' + years.join(', '));
+  if (!year) return;
+  const students = app.students.filter(s => s.tahunLulus === year);
+  const data = {
+    meta: {version:'1.0.0', date:new Date().toISOString(), institution:app.settings.institutionName, filter:{year}},
+    students,
+    archives: app.archives.filter(a => students.some(s => s.id === a.studentId))
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `backup_${year}.json`; link.click();
+}
+
+async function restoreData(dataStr) {
+  const data = JSON.parse(dataStr);
+  let imported = 0, skipped = 0;
+  for (const store of ['students','templates','skpi_competencies','skpi_activities','archives']) {
+    if (!data[store]) continue;
+    const existing = await db.getAll(store);
+    const existingIds = new Set(existing.map(x => x.id));
+    for (const item of data[store]) {
+      if (existingIds.has(item.id)) { skipped++; continue; }
+      await db.put(store, item);
+      imported++;
+    }
+  }
+  await logAudit('Restore Merge', `${imported} diimport, ${skipped} dilewati`);
+  app.students = await db.getAll('students');
+  app.templates = await db.getAll('templates');
+  app.archives = await db.getAll('archives');
+  toast(`Restore selesai: ${imported} data diimport, ${skipped} dilewati`, 'success');
+  render();
+}
+
+async function restoreDataReplace(dataStr) {
+  const data = JSON.parse(dataStr);
+  confirmDialog('Mode Replace akan menghapus data lama dan mengganti dengan data backup. Lanjutkan?', async () => {
+    for (const store of ['students','templates','skpi_competencies','skpi_activities','archives']) {
+      if (!data[store]) continue;
+      await db.clear(store);
+      for (const item of data[store]) await db.put(store, item);
+    }
+    await logAudit('Restore Replace', 'Database diganti');
+    app.students = await db.getAll('students');
+    app.templates = await db.getAll('templates');
+    app.archives = await db.getAll('archives');
+    toast('Restore Replace selesai', 'success');
+    render();
+  });
+}
+
+/* ================= AUDIT ================= */
+function renderAudit() {
+  return `<div class="card">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-bold text-gray-900 text-sm">Audit Log</h3>
+      <button class="btn btn-secondary btn-sm" onclick="exportAudit()"><i class="fas fa-download"></i> Export</button>
+    </div>
+    <div class="overflow-x-auto" id="audit-table">Memuat...</div>
+  </div>`;
+}
+
+async function loadAudit() {
+  const el = document.getElementById('audit-table');
+  if (!el) return;
+  const logs = (await db.getAll('audit_logs')).sort((a,b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 200);
+  el.innerHTML = `<table>
+    <thead><tr><th>Waktu</th><th>User</th><th>Role</th><th>Aksi</th><th>Detail</th></tr></thead>
+    <tbody>${logs.map(l => `<tr>
+      <td class="text-xs">${new Date(l.timestamp).toLocaleString('id-ID')}</td>
+      <td class="font-semibold text-sm">${esc(l.user)}</td>
+      <td class="text-xs">${ROLES[l.role]?.name || esc(l.role)}</td>
+      <td class="text-sm">${esc(l.action)}</td>
+      <td class="text-xs text-gray-600">${esc(l.detail)}</td>
+    </tr>`).join('') || '<tr><td colspan="5" class="text-center text-gray-400 py-6">Belum ada log</td></tr>'}</tbody>
+  </table>`;
+}
+
+async function exportAudit() {
+  const logs = await db.getAll('audit_logs');
+  const ws = XLSX.utils.json_to_sheet(logs);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Audit Log');
+  XLSX.writeFile(wb, `audit_log_${Date.now()}.xlsx`);
+}
+
+/* ================= SETTINGS ================= */
+function renderSettingsInstitution() {
+  const s = app.settings;
+  const fields = [
+    ['institutionName','Nama Resmi Perguruan Tinggi'],['shortName','Nama Singkat'],['institutionType','Jenis Perguruan Tinggi'],
+    ['npp','Nomor Pokok Perguruan Tinggi (NPP)'],['address','Alamat'],['city','Kota'],['province','Provinsi'],
+    ['website','Website'],['email','Email'],['phone','Nomor Telepon'],['faculty','Nama Fakultas'],['prodi','Nama Program Studi'],
+    ['npps','Nomor Pokok Program Studi (NPPS)'],['jenjang','Jenjang Pendidikan'],['gelar','Gelar Akademik'],
+    ['accreditation','Status Akreditasi'],['accreditationDecree','Nomor Keputusan Akreditasi'],
+    ['leaderName','Nama Pimpinan'],['leaderTitle','Jabatan Pimpinan'],
+    ['signerName','Nama Penandatangan'],['signerTitle','Jabatan Penandatangan'],['signerNidn','NIDN/NIP'],
+    ['publishPlace','Tempat Penerbitan Dokumen'],['qrBaseUrl','URL Verifikasi QR (opsional)']
+  ];
+  return `<div class="card">
+    <h3 class="font-bold text-gray-900 mb-4 text-sm">Identitas Perguruan Tinggi</h3>
+    <div class="grid md:grid-cols-2 gap-3">
+      ${fields.map(([k,l]) => `<div><label>${l}</label><input class="input" id="set-${k}" value="${esc(s[k]||'')}"></div>`).join('')}
+    </div>
+    <div class="mt-4"><button class="btn btn-primary" onclick="saveInstitution()"><i class="fas fa-save"></i> Simpan Pengaturan</button></div>
+    <p class="text-xs text-gray-500 mt-3">Perubahan otomatis diterapkan pada template yang belum diterbitkan. Dokumen historis yang telah disahkan tidak berubah.</p>
+  </div>`;
+}
+
+async function saveInstitution() {
+  const keys = ['institutionName','shortName','institutionType','npp','address','city','province','website','email','phone','faculty','prodi','npps','jenjang','gelar','accreditation','accreditationDecree','leaderName','leaderTitle','signerName','signerTitle','signerNidn','publishPlace','qrBaseUrl'];
+  keys.forEach(k => { const el = document.getElementById('set-'+k); if (el) app.settings[k] = el.value; });
+  await db.put('settings', app.settings);
+  await logAudit('Edit Identitas', app.settings.institutionName);
+  toast('Pengaturan institusi disimpan', 'success');
+  render();
+}
+
+function renderSettingsLogo() {
+  const s = app.settings;
+  return `<div class="grid md:grid-cols-3 gap-4">
+    ${[
+      ['logo','Logo Perguruan Tinggi'],
+      ['signature','Tanda Tangan Penandatangan'],
+      ['stamp','Stempel Perguruan Tinggi']
+    ].map(([k,l]) => `<div class="card">
+      <h3 class="font-bold text-gray-900 text-sm mb-2">${l}</h3>
+      <div class="mb-3 h-32 flex items-center justify-center bg-gray-50 rounded">
+        ${s[k] ? `<img src="${s[k]}" style="max-width:100%;max-height:100%;">` : '<div class="text-xs text-gray-400">Belum ada gambar</div>'}
+      </div>
+      <input type="file" id="up-${k}" class="hidden" accept="image/*" onchange="uploadImage(this,'${k}')">
+      <button class="btn btn-primary w-full justify-center" onclick="document.getElementById('up-${k}').click()"><i class="fas fa-upload"></i> Upload</button>
+      ${s[k] ? `<button class="btn btn-danger w-full justify-center mt-2" onclick="removeImage('${k}')"><i class="fas fa-trash"></i> Hapus</button>` : ''}
+    </div>`).join('')}
+  </div>`;
+}
+
+async function uploadImage(input, key) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5*1024*1024) { toast('File terlalu besar (maks 5MB)', 'error'); return; }
+  if (!file.type.startsWith('image/')) { toast('File harus berupa gambar', 'error'); return; }
+  const b64 = await fileToBase64(file);
+  app.settings[key] = b64;
+  await db.put('settings', app.settings);
+  await logAudit('Upload Gambar', key);
+  toast('Gambar diupload', 'success');
+  render();
+}
+
+async function removeImage(key) {
+  confirmDialog('Hapus gambar ini?', async () => {
+    app.settings[key] = '';
+    await db.put('settings', app.settings);
+    toast('Gambar dihapus', 'success');
+    render();
+  });
+}
+
+function renderSettingsDocument() {
+  return `<div class="card">
+    <h3 class="font-bold text-gray-900 mb-3 text-sm">Pengaturan Dokumen</h3>
+    <div class="grid md:grid-cols-2 gap-3">
+      <div><label>Prefix Nomor Ijazah Internal</label><input class="input" value="UCN/IJZ/" id="doc-prefix-ijazah"></div>
+      <div><label>Prefix Nomor SKPI</label><input class="input" value="UCN/SKPI/" id="doc-prefix-skpi"></div>
+      <div><label>Format Tanggal Default</label><select class="input"><option>DD MMMM YYYY (Indonesia)</option><option>YYYY-MM-DD</option><option>DD/MM/YYYY</option></select></div>
+      <div><label>Bahasa Dokumen</label><select class="input"><option>Indonesia</option><option>Indonesia + Inggris (Bilingual)</option></select></div>
+    </div>
+    <div class="mt-4"><button class="btn btn-primary" onclick="toast('Pengaturan dokumen disimpan','success')"><i class="fas fa-save"></i> Simpan</button></div>
+  </div>`;
+}
+
+function renderSettingsUsers() {
+  if (app.user.role !== 'super_admin') return '<div class="card text-red-600">Hanya Super Admin yang dapat mengelola pengguna.</div>';
+  return `<div class="card mb-4">
+    <div class="flex justify-between items-center mb-3">
+      <h3 class="font-bold text-gray-900 text-sm">Daftar Pengguna</h3>
+      <button class="btn btn-primary btn-sm" onclick="openUserModal()"><i class="fas fa-plus"></i> Tambah Pengguna</button>
+    </div>
+    <div class="overflow-x-auto" id="users-table">Memuat...</div>
+  </div>`;
+}
+
+async function loadUsers() {
+  const el = document.getElementById('users-table');
+  if (!el) return;
+  const users = await db.getAll('users');
+  el.innerHTML = `<table>
+    <thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>${users.map(u => `<tr>
+      <td class="font-mono text-xs">${esc(u.username)}</td>
+      <td>${esc(u.fullName)}</td>
+      <td><span class="badge badge-blue">${ROLES[u.role]?.name || esc(u.role)}</span></td>
+      <td>${u.active?'<span class="badge badge-green">Aktif</span>':'<span class="badge badge-gray">Nonaktif</span>'}</td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="openUserModal('${u.id}')"><i class="fas fa-edit"></i></button>
+        ${u.id !== app.user.id ? `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')"><i class="fas fa-trash"></i></button>` : ''}
+      </td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function openUserModal(id) {
+  const u = id ? app.users?.find(x => x.id === id) : null;
+  const roles = Object.entries(ROLES).map(([k,v]) => `<option value="${k}">${v.name}</option>`).join('');
+  openModal(`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="p-5 border-b"><h3 class="font-bold">${id?'Edit':'Tambah'} Pengguna</h3></div>
+      <div class="p-5 space-y-3">
+        <div><label>Username</label><input class="input" id="usr-username" value="${esc(u?.username||'')}" ${id?'readonly':''}></div>
+        <div><label>Nama Lengkap</label><input class="input" id="usr-fullname" value="${esc(u?.fullName||'')}"></div>
+        <div><label>Role</label><select class="input" id="usr-role">${roles}</select></div>
+        ${!id ? '<div><label>Password</label><input class="input" type="password" id="usr-password"></div>' : '<div class="text-xs text-gray-500">Password hanya bisa diubah melalui menu Ganti Password.</div>'}
+        <div><label>Status</label><select class="input" id="usr-active"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></div>
+      </div>
+      <div class="p-4 border-t flex justify-end gap-2">
+        <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary" onclick="saveUser('${id||''}')">Simpan</button>
+      </div>
+    </div>
+  </div>`);
+  if (u) document.getElementById('usr-role').value = u.role;
+  if (u) document.getElementById('usr-active').value = String(u.active);
+}
+
+async function saveUser(id) {
+  const username = document.getElementById('usr-username').value.trim();
+  const fullName = document.getElementById('usr-fullname').value.trim();
+  const role = document.getElementById('usr-role').value;
+  const active = document.getElementById('usr-active').value === 'true';
+  if (!username || !fullName) { toast('Username dan nama wajib diisi', 'error'); return; }
+  if (id) {
+    const users = await db.getAll('users');
+    const u = users.find(x => x.id === id);
+    if (!u) return;
+    u.fullName = fullName; u.role = role; u.active = active;
+    await db.put('users', u);
+    await logAudit('Edit Pengguna', username);
+  } else {
+    const password = document.getElementById('usr-password').value;
+    if (!password || password.length < 6) { toast('Password minimal 6 karakter', 'error'); return; }
+    const users = await db.getAll('users');
+    if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) { toast('Username sudah ada', 'error'); return; }
+    const hash = await hashPassword(password);
+    await db.put('users', {id: db.uid('usr'), username, passwordHash: hash, role, fullName, active, createdAt: new Date().toISOString()});
+    await logAudit('Tambah Pengguna', username);
+  }
+  closeModal();
+  toast('Pengguna disimpan', 'success');
+  loadUsers();
+}
+
+function deleteUser(id) {
+  confirmDialog('Hapus pengguna ini?', async () => {
+    await db.del('users', id);
+    await logAudit('Hapus Pengguna', id);
+    toast('Pengguna dihapus', 'success');
+    loadUsers();
+  });
+}
+
+function renderSettingsSystem() {
+  return `<div class="card mb-4">
+    <h3 class="font-bold text-gray-900 mb-3 text-sm">Informasi Sistem</h3>
+    <div class="text-sm space-y-2">
+      <div><b>Versi Aplikasi:</b> ${esc(app.settings.version || '1.0.0')}</div>
+      <div><b>Database:</b> IndexedDB (${DB_NAME})</div>
+      <div><b>Mode:</b> Local-first • Tanpa Server</div>
+      <div><b>Jumlah Mahasiswa:</b> ${app.students.length}</div>
+      <div><b>Jumlah Template:</b> ${app.templates.length}</div>
+      <div><b>Jumlah Arsip:</b> ${app.archives.length}</div>
+    </div>
+  </div>
+  <div class="card mb-4">
+    <h3 class="font-bold text-gray-900 mb-3 text-sm">Ganti Password Saya</h3>
+    <div class="grid md:grid-cols-3 gap-3">
+      <div><label>Password Lama</label><input class="input" type="password" id="pw-old"></div>
+      <div><label>Password Baru</label><input class="input" type="password" id="pw-new"></div>
+      <div><label>Konfirmasi</label><input class="input" type="password" id="pw-confirm"></div>
+    </div>
+    <div class="mt-3"><button class="btn btn-primary" onclick="changePassword()"><i class="fas fa-key"></i> Ganti Password</button></div>
+  </div>
+  <div class="card bg-red-50 border-red-200">
+    <h3 class="font-bold text-red-900 mb-2 text-sm"><i class="fas fa-triangle-exclamation mr-1"></i> Zona Berbahaya</h3>
+    <p class="text-xs text-red-800 mb-3">Tindakan berikut tidak dapat dibatalkan. Pastikan Anda telah backup.</p>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn btn-danger btn-sm" onclick="clearAllData()"><i class="fas fa-trash"></i> Hapus Semua Data</button>
+      <button class="btn btn-danger btn-sm" onclick="reseedDummy()"><i class="fas fa-database"></i> Reset & Seed Data Dummy</button>
+    </div>
+  </div>`;
+}
+
+async function changePassword() {
+  const oldPw = document.getElementById('pw-old').value;
+  const newPw = document.getElementById('pw-new').value;
+  const conf = document.getElementById('pw-confirm').value;
+  if (!oldPw || !newPw) { toast('Semua field wajib', 'error'); return; }
+  if (newPw !== conf) { toast('Konfirmasi tidak cocok', 'error'); return; }
+  if (newPw.length < 6) { toast('Password minimal 6 karakter', 'error'); return; }
+  const hash = await hashPassword(oldPw);
+  if (hash !== app.user.passwordHash) { toast('Password lama salah', 'error'); return; }
+  const newHash = await hashPassword(newPw);
+  app.user.passwordHash = newHash;
+  await db.put('users', app.user);
+  await logAudit('Ganti Password', app.user.username);
+  toast('Password berhasil diubah', 'success');
+  document.getElementById('pw-old').value = '';
+  document.getElementById('pw-new').value = '';
+  document.getElementById('pw-confirm').value = '';
+}
+
+function clearAllData() {
+  confirmDialog('Hapus SEMUA data (mahasiswa, arsip, template, dll)? Tidak dapat dibatalkan.', async () => {
+    for (const s of ['students','archives','skpi_competencies','skpi_activities','templates','audit_logs']) {
+      await db.clear(s);
+    }
+    app.students = []; app.archives = []; app.templates = [];
+    await logAudit('Clear All Data', '');
+    toast('Semua data dihapus', 'success');
+    render();
+  });
+}
+
+function reseedDummy() {
+  confirmDialog('Reset database dan seed 50 data dummy?', async () => {
+    for (const s of ['students','archives','skpi_competencies','skpi_activities']) await db.clear(s);
+    app.students = []; app.archives = [];
+    await seedDummyData();
+    app.students = await db.getAll('students');
+    await logAudit('Seed Dummy', '50 mahasiswa');
+    toast('Data dummy di-seed', 'success');
+    render();
+  });
+}
+
+/* ================= INIT & BIND ================= */
+async function init() {
+  await db.open();
+  await initAuth();
+  await loadSettings();
+  await ensureTemplates();
+  await seedDummyData();
+  app.students = await db.getAll('students');
+  app.archives = await db.getAll('archives');
+  app.templates = await db.getAll('templates');
+  // Restore session
+  const sid = localStorage.getItem('ijazah_skpi_session');
+  if (sid) {
+    const u = await db.get('users', sid);
+    if (u && u.active) { app.user = u; app.page = 'dashboard'; }
+  }
+  // Save last page if reload
+  if (!app.user) app.page = 'landing';
+  render();
+  // Bind page-specific
+  setTimeout(bindCurrentPage, 50);
+}
+
+function bindCurrentPage() {
+  const page = app.page;
+  if (page === 'dashboard') loadRecentActivity();
+  if (page === 'students') bindStudentsPage();
+  if (page === 'import_excel') bindImportExcel();
+  if (page === 'import_pdf') bindImportPDF();
+  if (page === 'import_word') bindImportWord();
+  if (page === 'ijazah_numbers') bindIjazahNumbers();
+  if (page === 'skpi_competencies') bindSkpiCompetencies();
+  if (page === 'skpi_activities') bindSkpiActivities();
+  if (page === 'template_ijazah') bindTemplateEditor('ijazah');
+  if (page === 'template_skpi') bindTemplateEditor('skpi');
+  if (page === 'archive_ijazah') bindArchive('ijazah');
+  if (page === 'archive_skpi') bindArchive('skpi');
+  if (page === 'print_ijazah') bindPrintCenter('ijazah');
+  if (page === 'print_skpi') bindPrintCenter('skpi');
+  if (page === 'audit') loadAudit();
+  if (page === 'settings_users') loadUsers();
+  if (page === 'backup') bindBackup();
+  if (page === 'generate_ijazah' || page === 'generate_skpi') {
+    // render list on first load
+    genState.students = app.students.filter(s => s.graduationStatus === 'Lulus');
+    renderGenList();
+  }
+}
+
+const origRender = render;
+render = function() {
+  origRender();
+  setTimeout(bindCurrentPage, 50);
+};
+
+// Start
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
